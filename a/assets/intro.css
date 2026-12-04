@@ -1,20 +1,14 @@
-/* the brand intro, variant A: a network waking up, built from Africell's own mark. No words, no button.
-   Everything that moves is transform / opacity on its own layer; the only script-drawn piece is one small canvas of
-   sparks around the logo (the footer's sparks), stopped when the intro leaves. The exit is ONE transform: the purple
-   field has a hole at the signal's origin, plugged while the intro is up; on enter the field scales and the hole opens
-   over the hero. */
+/* the brand intro, variant A (a2): Africell purple with slow drifting light, the wordmark arriving letter by letter, the arcs
+   switching on, the footer's sparks rising off the logo, a small swipe-up chevron - no words, no button.
+   Everything that moves is transform / opacity; the only script-drawn piece is one small canvas of sparks around the logo,
+   stopped when the intro leaves. Its exit is the approved one: the intro glides up into the hero, one transform. */
 #intro{display:none}
-.su-on #intro{display:block;position:fixed;inset:0;z-index:2147483000;overflow:hidden;color:#fff;contain:strict;
-  --w:min(56vw,300px);--ox:calc(50% + var(--w)*.2725);--oy:calc(46% - var(--w)*.0239)}
+.su-on #intro{display:block;position:fixed;inset:0;z-index:2147483000;overflow:hidden;color:#fff;
+  --w:min(56vw,300px);--ox:calc(50% + var(--w)*.2725);--oy:calc(46% - var(--w)*.0239);
+  background:radial-gradient(circle 78vmax at var(--ox) var(--oy),#64195f 0,#4a1049 30%,#33093a 55%,#1d041e 100%);
+  will-change:transform;transform:translate3d(0,0,0);transition:transform .85s cubic-bezier(.65,0,.25,1)}
 #intro .su-hint{display:none!important}
 #intro>*{position:absolute;pointer-events:none}
-
-/* the field: purple light falling off from the signal, with the (plugged) hole and its glowing rim */
-#intro .iv-field{left:var(--ox);top:var(--oy);width:52vmax;height:52vmax;margin:-26vmax 0 0 -26vmax;will-change:transform;transform:scale(3);
-  background:radial-gradient(circle closest-side,rgba(255,255,255,0) 0,rgba(255,255,255,0) calc(var(--w)*.0345),#ffd9a8 calc(var(--w)*.036),#f58a2b calc(var(--w)*.0385),#c8259b calc(var(--w)*.044),#6a1c66 calc(var(--w)*.056),#64195f calc(var(--w)*.08),#4a1049 30%,#33093a 55%,#1d041e 100%);
-  transition:transform .95s cubic-bezier(.5,0,.75,.2)}
-#intro .iv-plug{left:var(--ox);top:var(--oy);width:calc(var(--w)*.5);height:calc(var(--w)*.5);margin:calc(var(--w)*-.25) 0 0 calc(var(--w)*-.25);
-  background:radial-gradient(circle closest-side,#64195f 0,#64195f 74%,rgba(100,25,95,0) 100%);transition:opacity .1s linear}
 
 /* slow light behind the mark: three soft colours drifting, already moving at the first frame */
 #intro .iv-l{width:38vmax;height:38vmax;margin:-19vmax 0 0 -19vmax;will-change:transform;border-radius:50%;transition:opacity .35s ease}
@@ -25,33 +19,17 @@
 @keyframes ivL2{0%{transform:translate3d(6vmax,5vmax,0) scale(2.2)}100%{transform:translate3d(-14vmax,-9vmax,0) scale(1.7)}}
 @keyframes ivL3{0%{transform:translate3d(8vmax,-3vmax,0) scale(1.6)}100%{transform:translate3d(-10vmax,8vmax,0) scale(2.2)}}
 
-/* the signal: three rings of light leave the arcs, travel out and fade - warm at the top like the arcs, cooler below */
-#intro .iv-ring{left:var(--ox);top:var(--oy);width:64vmin;height:64vmin;margin:-32vmin 0 0 -32vmin;border-radius:50%;opacity:0;will-change:transform,opacity;
-  background:conic-gradient(from 0deg,rgba(255,176,96,.95),rgba(244,96,176,.7) 22%,rgba(196,120,255,.28) 42%,rgba(196,120,255,.16) 50%,rgba(196,120,255,.28) 58%,rgba(244,96,176,.7) 78%,rgba(255,176,96,.95));
-  -webkit-mask-image:radial-gradient(circle closest-side,transparent 97%,#000 98.5%,#000 98.9%,transparent 100%);mask-image:radial-gradient(circle closest-side,transparent 97%,#000 98.5%,#000 98.9%,transparent 100%);
-  animation:ivRing 4.2s cubic-bezier(.2,.55,.4,1) 1.35s infinite!important}
-#intro .iv-ring.r2{animation-delay:1.85s!important}
-#intro .iv-ring.r3{animation-delay:2.35s!important}
-@keyframes ivRing{0%{opacity:0;transform:scale(.13)}7%{opacity:.8}62%{opacity:.16}78%,100%{opacity:0;transform:scale(2.9)}}
-
-/* a glow at the signal's source that breathes with each send */
-#intro .iv-glow{left:var(--ox);top:var(--oy);width:calc(var(--w)*1.3);height:calc(var(--w)*1.3);margin:calc(var(--w)*-.65) 0 0 calc(var(--w)*-.65);opacity:0;will-change:transform,opacity;
-  background:radial-gradient(circle closest-side,rgba(255,150,70,.5),rgba(240,80,170,.2) 42%,rgba(240,80,170,0));
-  animation:ivGlowIn 1.3s ease-out 0s both,ivGlow 4.2s ease-in-out 1.35s infinite!important}
-@keyframes ivGlowIn{0%{opacity:0;transform:scale(.35)}100%{opacity:.75;transform:scale(1)}}
-@keyframes ivGlow{0%{opacity:.75;transform:scale(1)}9%{opacity:1;transform:scale(1.22)}55%{opacity:.6;transform:scale(.96)}100%{opacity:.75;transform:scale(1)}}
-
 /* the sparks canvas (footer language): around the logo only */
 #intro .iv-fx{left:calc(50% - var(--w)*.66);top:calc(46% - var(--w)*.62);width:calc(var(--w)*1.32);height:calc(var(--w)*.86);transition:opacity .3s ease}
 
-/* the mark: the wordmark arrives letter by letter, then the arcs switch on one by one and keep sending */
+/* the mark: the wordmark arrives letter by letter, then the arcs switch on one by one, with a small pulse now and then */
 #intro .iv-logo,#intro .iv-arcs{left:50%;top:46%;width:var(--w);height:calc(var(--w)*.3172);margin:calc(var(--w)*-.1586) 0 0 calc(var(--w)*-.5)}
-#intro .iv-logo{transition:transform .5s cubic-bezier(.3,0,.6,1),opacity .3s ease}
+#intro .iv-logo,#intro .iv-arcs{transition:transform .85s cubic-bezier(.65,0,.25,1),opacity .6s ease}
 #intro .iv-logo i{position:absolute;top:0;height:100%;background-image:url(brand/africell-word-white.png);background-repeat:no-repeat;will-change:transform,opacity;
   animation:ivCh 1s cubic-bezier(.16,1,.3,1) calc(.04s + var(--i)*.05s) both!important}
 @keyframes ivCh{0%{opacity:0;transform:translate3d(0,34%,0) scale(.96)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 #intro .iv-arcs b{position:absolute;inset:0;background-repeat:no-repeat;background-size:100% 100%;transform-origin:77.25% 42.44%;will-change:transform,opacity;
-  animation:ivArc .6s cubic-bezier(.2,1.5,.4,1) both,ivSend 4.2s ease-in-out infinite!important;transition:transform .7s cubic-bezier(.3,0,.7,.3),opacity .45s ease .1s}
+  animation:ivArc .6s cubic-bezier(.2,1.5,.4,1) both,ivSend 4.2s ease-in-out infinite!important}
 #intro .iv-arcs .a1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 203'%3E%3Cpath d='M473.3 60.2A33.5 33.5 0 0 1 515.5 60.2' fill='none' stroke='%23f07e00' stroke-width='13' stroke-linecap='round'/%3E%3C/svg%3E");animation-delay:.6s,1.3s!important}
 #intro .iv-arcs .a2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 203'%3E%3Cpath d='M458.1 42.9A56.5 56.5 0 0 1 530.7 42.9' fill='none' stroke='%23f07e00' stroke-width='13' stroke-linecap='round'/%3E%3C/svg%3E");animation-delay:.72s,1.42s!important}
 #intro .iv-arcs .a3{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 203'%3E%3Cpath d='M442.8 24.7A80.3 80.3 0 0 1 546 24.7' fill='none' stroke='%23f07e00' stroke-width='13' stroke-linecap='round'/%3E%3C/svg%3E");animation-delay:.84s,1.54s!important}
@@ -67,22 +45,12 @@
 @keyframes suUp{0%{opacity:0;transform:translate3d(0,12px,0) rotate(45deg)}35%{opacity:.9}100%{opacity:0;transform:translate3d(0,-14px,0) rotate(45deg)}}
 
 /* reduced motion: the finished picture, still */
-.rm #intro .iv-logo i,.rm #intro .iv-arcs b,.rm #intro .iv-glow,.rm #intro .iv-l{animation:none!important;opacity:1}
-.rm #intro .iv-ring{animation:none!important;opacity:0}
-.rm #intro .iv-glow{opacity:.75}
+.rm #intro .iv-logo i,.rm #intro .iv-arcs b,.rm #intro .iv-l{animation:none!important;opacity:1}
 .rm #intro .su-swipe i{animation:none!important;opacity:.8;transform:rotate(45deg)}
 
 /* (animations carry !important: the page's `.stall *{animation:none!important}` fires on a long script task during load and would restart them) */
-/* the exit: the signal opens into the hero */
-.su-in #intro{pointer-events:none}
-.su-in #intro .iv-field{transform:scale(170)}
-.su-in #intro .iv-plug{opacity:0}
-.su-in #intro .iv-logo{transform:scale(1.14);opacity:0}
-.su-in #intro .iv-arcs b{animation:none!important;opacity:0}
-.su-in #intro .iv-arcs .a1{transform:scale(3.2)}
-.su-in #intro .iv-arcs .a2{transform:scale(3.8)}
-.su-in #intro .iv-arcs .a3{transform:scale(4.4)}
-.su-in #intro .iv-l,.su-in #intro .iv-fx{opacity:0}
-.su-in #intro .iv-ring,.su-in #intro .iv-glow{animation:none!important;opacity:0;transition:opacity .25s ease}
+/* the exit (as in the approved build): the intro glides up into the hero like a scroll */
+.su-in #intro{transform:translate3d(0,-100%,0);pointer-events:none}
+.su-in #intro .iv-logo,.su-in #intro .iv-arcs{transform:translate3d(0,95%,0);opacity:.4}
+.su-in #intro .iv-fx{opacity:0}
 .su-in #intro .su-swipe{opacity:0;animation:none!important;transition:opacity .2s}
-.rm.su-in #intro .iv-field{transition-duration:.01s}

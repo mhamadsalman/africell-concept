@@ -1,7 +1,7 @@
 /* intro.js - the brand intro that catches the first natural swipe (phone-sound-unlock). The inline head script adds
    html.su-on + .hx-wait when Web Audio exists; sound-unlock.js (via sound.js) calls window.__suEnter on the first
    swipe / tap / click / wheel / key. On enter: the event 'su:enter' fires ONCE on window as the exit begins, .hx-wait
-   leaves (the hero's CSS entrance plays), html gets .su-in (the signal opens over the hero, one transform), then display:none.
+   leaves (the hero's CSS entrance plays), html gets .su-in (the intro glides up, one transform), then display:none.
    Variant A adds the footer's sparks to the intro's logo: one small canvas around the mark, stopped when the intro leaves. */
 (function () {
   'use strict';
