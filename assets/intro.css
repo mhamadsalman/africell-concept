@@ -1,0 +1,19 @@
+/* the brand intro: Africell purple, the mark, a small swipe-up chevron - no words, no button. Its exit is one transform. */
+#intro{display:none}
+.su-on #intro{display:block;position:fixed;inset:0;z-index:2147483000;background:radial-gradient(120% 90% at 50% 42%,#5b1659 0%,#3a0a3c 46%,#1d041e 100%);
+  color:#fff;will-change:transform;transform:translate3d(0,0,0);transition:transform .85s cubic-bezier(.65,0,.25,1)}
+#intro .su-hint{display:none!important}
+#intro .su-mark{position:absolute;left:50%;top:46%;width:min(56vw,300px);height:auto;transform:translate3d(-50%,-50%,0);
+  animation:suMark 1.1s cubic-bezier(.16,1,.3,1) .15s both;transition:transform .85s cubic-bezier(.65,0,.25,1),opacity .6s ease}
+@keyframes suMark{0%{opacity:0;transform:translate3d(-50%,-44%,0) scale(.94)}100%{opacity:1;transform:translate3d(-50%,-50%,0)}}
+#intro .su-swipe{position:absolute;left:50%;bottom:calc(8vh + env(safe-area-inset-bottom,0px));width:30px;height:46px;margin-left:-15px;opacity:0;animation:suIn .9s ease 1.3s forwards}
+#intro .su-swipe i{position:absolute;left:8px;top:22px;width:14px;height:14px;border-left:2px solid rgba(255,255,255,.85);border-top:2px solid rgba(255,255,255,.85);
+  border-radius:2px 0 0 0;transform:rotate(45deg);opacity:0;animation:suUp 1.9s cubic-bezier(.4,0,.2,1) infinite}
+#intro .su-swipe i+i{animation-delay:.32s}
+@keyframes suIn{to{opacity:1}}
+@keyframes suUp{0%{opacity:0;transform:translate3d(0,12px,0) rotate(45deg)}35%{opacity:.9}100%{opacity:0;transform:translate3d(0,-14px,0) rotate(45deg)}}
+.rm #intro .su-mark{animation:none;opacity:1}
+.rm #intro .su-swipe i{animation:none;opacity:.8;transform:rotate(45deg)}
+.su-in #intro{transform:translate3d(0,-100%,0);pointer-events:none}
+.su-in #intro .su-mark{transform:translate3d(-50%,-20%,0);opacity:.4}
+.su-in #intro .su-swipe{opacity:0;transition:opacity .2s}

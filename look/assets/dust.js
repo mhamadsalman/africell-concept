@@ -117,18 +117,8 @@
     if (draw) { ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   };
   Layer.prototype.prewarm = function () { for (var k = 0; k < 75; k++) this.step(1 / 30, false); };
-  // touch screens: the dust holds still while the finger scrolls (the page moves it), and runs again when the page rests
-  var coarse = !!(W.matchMedia && W.matchMedia('(hover: none), (pointer: coarse)').matches), touching = false, scrollT = -1e9;
-  if (coarse) {
-    W.addEventListener('scroll', function () { scrollT = performance.now(); }, { passive: true });
-    W.addEventListener('touchstart', function () { touching = true; scrollT = performance.now(); }, { passive: true });
-    var lift = function () { touching = false; scrollT = performance.now(); };
-    W.addEventListener('touchend', lift, { passive: true }); W.addEventListener('touchcancel', lift, { passive: true });
-  }
   function frame(now) {
-    raf = 0;
-    if (coarse && (now - scrollT < (touching ? 3000 : 280))) { last = now; raf = requestAnimationFrame(frame); return; }
-    var dt = M.min(.05, last ? (now - last) / 1000 : .016); last = now; T += dt;
+    raf = 0; var dt = M.min(.05, last ? (now - last) / 1000 : .016); last = now; T += dt;
     var any = false;
     for (var i = 0; i < layers.length; i++) { var L = layers[i]; if (!L.vis) continue; any = true; L.step(dt, true); }
     if (any) raf = requestAnimationFrame(frame); else last = 0;

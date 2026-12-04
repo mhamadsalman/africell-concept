@@ -66,6 +66,9 @@
 
   var S = { on: false, muted: false, scene: 'main' };
   var logMode = !!W.__vt, ctx = null, eng = null, begun = false, listening = false;
+  // tools\sound-unlock.js present (loaded before this file): IT owns every gesture, resume and interruption; this file
+  // keeps its own listeners only as the fallback when that file failed to load
+  var UNL = !!W.SoundUnlock && !logMode;
   if (logMode) W.__sndlog = [];
   function now() { return logMode ? performance.now() / 1000 : (ctx ? ctx.currentTime + 0.02 : 0); }
   function log(cmd, arg) { W.__sndlog.push({ t: now(), cmd: cmd, arg: arg }); }
@@ -74,7 +77,7 @@
   // (a touchstart that turns into a scroll may be refused), then go away. No retry loop: only real gestures retry.
   var EV = ['pointerdown', 'touchstart', 'touchend', 'pointerup', 'click', 'keydown'], LO = { capture: true, passive: true };
   function listen(on) {
-    if (on === listening) return; listening = on;
+    if (UNL || on === listening) return; listening = on;
     EV.forEach(function (e) { (on ? document.addEventListener : document.removeEventListener).call(document, e, gesture, LO); });
   }
   function silentTick() {                                     // iOS: one silent sample inside the gesture opens the output
@@ -95,24 +98,31 @@
     settle();
   }
   S.debug = {};
-  S.start = function () {                                      // safe to call twice, from any gesture handler (site.js included)
-    if (S.on) { if (S.muted) S.mute(false); else if (ctx && !running()) gesture({ type: 'start' }); return; }
-    S.on = true; S.muted = false; S.ui();
-    if (logMode) { begun = true; log('begin'); log('fx', 'hello'); return; }
-    var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return;
+  function build() {                                           // the ONE AudioContext + graph; made inside the first gesture
+    if (ctx || logMode) return ctx;
+    var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return null;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* */ }
-    try { ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { try { ctx = new AC(); } catch (e2) { return; } }
-    silentTick();
-    try { var pr = ctx.resume && ctx.resume(); if (pr && pr.then) pr.then(settle, function () { /* */ }); } catch (e) { /* */ }
+    try { ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { try { ctx = new AC(); } catch (e2) { return null; } }
     eng = Engine(ctx);
     S.debug.ctx = ctx;
-    // scheduled at once on the new clock: a refused gesture leaves the clock frozen at 0, so the hello still sounds the
-    // instant a later gesture lets it run - never late, never twice
-    beginNow();
     ctx.onstatechange = function () {
       if (running()) settle();
       else if (!document.hidden && !S.muted && ctx.state !== 'closed') listen(true);   // iOS interruption (call, Siri): the next touch brings it back
     };
+    return ctx;
+  }
+  S.ac = function () { return build(); };
+  S.wants = function () { return !S.muted; };
+  S.start = function () {                                      // safe to call twice, from any gesture handler (site.js included)
+    if (S.on) { if (S.muted) S.mute(false); else if (ctx && !running()) gesture({ type: 'start' }); return; }
+    S.on = true; S.muted = false; S.ui();
+    if (logMode) { begun = true; log('begin'); log('fx', 'hello'); return; }
+    if (!build()) return;
+    silentTick();
+    try { if (!running()) { var pr = ctx.resume(); if (pr && pr.then) pr.then(settle, function () { /* */ }); } } catch (e) { /* */ }
+    // scheduled at once on the new clock: a refused gesture leaves the clock frozen at 0, so the hello still sounds the
+    // instant a later gesture lets it run - never late, never twice
+    beginNow();
     settle();
   };
   document.addEventListener('visibilitychange', function () {
@@ -149,6 +159,14 @@
     btns.forEach(function (b) { b.setAttribute('aria-pressed', String(live)); b.setAttribute('aria-label', live ? 'Turn sound off' : 'Turn sound on'); var t = b.querySelector('.snd-t'); if (t) t.textContent = live ? 'Sound on' : S.on ? 'Sound off' : 'Tap for sound'; });
   };
   function wire() {
+    if (UNL) {                                                 // the opening screen catches the first touch (index.html: #intro + window.__suEnter)
+      var cv = document.getElementById('intro'), CATCH = !!(cv && document.documentElement.classList.contains('su-on'));
+      W.SoundUnlock({ context: S.ac, start: S.start, isOn: S.wants, cover: CATCH ? cv : null,
+        onEnter: CATCH ? function () {
+          if (W.__suEnter) W.__suEnter();                      // intro.js: fires 'su:enter', the exit glide, the hero entrance
+          else { document.documentElement.classList.remove('hx-wait'); cv.style.transition = 'opacity .5s ease'; cv.style.opacity = '0'; }
+        } : null });
+    }
     // no visible button (his call 2026-12-03): sound arms itself on the first touch anywhere and plays from then on
     S.ui();
     // soft taps on buttons, links and choices

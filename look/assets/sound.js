@@ -162,7 +162,10 @@
     if (UNL) {                                                 // the opening screen catches the first touch (index.html: #intro + window.__suEnter)
       var cv = document.getElementById('intro'), CATCH = !!(cv && document.documentElement.classList.contains('su-on'));
       W.SoundUnlock({ context: S.ac, start: S.start, isOn: S.wants, cover: CATCH ? cv : null,
-        onEnter: CATCH ? function () { if (W.__suEnter) W.__suEnter(); } : null });
+        onEnter: CATCH ? function () {
+          if (W.__suEnter) W.__suEnter();                      // intro.js: fires 'su:enter', the exit glide, the hero entrance
+          else { document.documentElement.classList.remove('hx-wait'); cv.style.transition = 'opacity .5s ease'; cv.style.opacity = '0'; }
+        } : null });
     }
     // no visible button (his call 2026-12-03): sound arms itself on the first touch anywhere and plays from then on
     S.ui();
