@@ -224,13 +224,15 @@
       { data: '750', unit: 'MB', sms: '2,000', price: '100' },
       { data: '1.5', unit: 'GB', sms: '3,000', price: '150' }
     ];
-    const ticks = $$('.mix-tick'), eData = $('#mixData'), eUnit = $('#mixUnit'), eSms = $('#mixSms'), ePrice = $('#mixPrice'), get = $('#mixGet');
+    const stageEl = $('.mix-stage'), ticks = $$('.mix-tick'), eData = $('#mixData'), eUnit = $('#mixUnit'), eSms = $('#mixSms'), ePrice = $('#mixPrice'), get = $('#mixGet');
     let cur = -1;
     const set = i => {
       i = Math.max(0, Math.min(4, Math.round(+i)));
       range.value = i;
       range.style.setProperty('--pct', (i / 4 * 100) + '%');
-      if (i === cur) return; if (cur >= 0) sfx('tick'); cur = i;
+      if (i === cur) return;
+      if (stageEl) { stageEl.style.setProperty('--i', i); if (cur >= 0 && !reduce) { stageEl.classList.toggle('pk', false); void stageEl.offsetWidth; stageEl.classList.toggle('pk', true); } }
+      if (cur >= 0) sfx('tick'); cur = i;
       const t = T[i];
       ticks.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', String(k === i)); });
       swapText(eData, t.data); swapText(eSms, t.sms); swapText(ePrice, t.price);
@@ -385,6 +387,7 @@
     const mk = html => { const el = d.createElement('div'); el.className = 'fd-step pre-r'; el.innerHTML = html; return el; };
     const back = '<button class="fd-back" type="button" data-back><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg>Back</button>';
     stage.addEventListener('click', e => {
+      const opt = e.target.closest('.fd-opt'); if (opt) { opt.classList.add('picked'); setTimeout(() => opt.classList.toggle('picked', false), 800); }
       const go = e.target.closest('[data-go]'), pick = e.target.closest('[data-pick]'), bk = e.target.closest('[data-back]'), again = e.target.closest('[data-again]');
       if (go) {
         const q = Q[go.dataset.go]; box.dataset.cat = go.dataset.go;
