@@ -1531,5 +1531,5 @@ html:not(.js) .river-prog{display:none}
   .dock,.hdr{will-change:transform;transform:translateZ(0)}
   canvas{contain:strict}
   .es-ring{will-change:transform}
-  .fd-opt{background-color:rgba(255,255,255,.92)}
+  .fd-opt{background-color:rgba(255,255,255,.14)}
 }

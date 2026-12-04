@@ -1,0 +1,47 @@
+/* Look upgrade round (2026-12-04): two new motion ideas, only where a section had none.
+   Look 6 - a light that follows the finger across cards  (#doors, #devices)
+   Look 7 - type that performs: huge words the scroll slides (#router, #community)
+   Phone law: transforms and opacity only, no backdrop-filter, no blur filters. */
+
+/* ---------- Look 6: the finger light ---------- */
+.glow-card{position:relative;isolation:isolate}
+.glow-card > :not(.gl){position:relative;z-index:1}
+.gl{position:absolute;inset:0;z-index:0;border-radius:inherit;overflow:hidden;pointer-events:none;background:inherit}
+.gl i,.gl b{position:absolute;left:0;top:0;width:calc(var(--glr,110px)*2);height:calc(var(--glr,110px)*2);border-radius:50%;
+  transform:translate3d(-999px,-999px,0);opacity:0;transition:opacity .55s cubic-bezier(.22,1,.36,1)}
+/* the rim, with no mask: a bright light under a plate of the card's own background, inset 1.6px - it shows only in the edge */
+.gl b{background:radial-gradient(closest-side,rgba(255,170,90,1) 0%,rgba(242,107,196,.85) 40%,rgba(160,23,117,0) 100%)}
+.gl s{position:absolute;inset:1.6px;border-radius:inherit;background:inherit;text-decoration:none}
+.gl i{background:radial-gradient(closest-side,rgba(243,129,48,.62) 0%,rgba(242,107,196,.42) 34%,rgba(160,23,117,.16) 62%,rgba(160,23,117,0) 100%)}
+.glow-on .gl i,.glow-on .gl b{opacity:1;transition-duration:.18s}
+.glow-live .gl i,.glow-live .gl b{will-change:transform,opacity}   /* layers only while the light is in use */
+.door.glow-card .door-ic{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+
+/* ---------- Look 7: huge words the scroll slides ---------- */
+.kt{position:relative;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none;contain:layout paint}
+.kt-row{display:block;white-space:nowrap;line-height:.92;font-family:"Instrument Serif",var(--serif);font-weight:400;letter-spacing:-.02em}
+.kt-in{display:inline-block;padding-right:.08em;will-change:transform;transform:translate3d(0,0,0)}
+.kt-fill .kt-in{font-style:italic;color:transparent;
+  background:linear-gradient(90deg,#902C8E 0%,#A01775 34%,#F38130 62%,#A01775 82%,#902C8E 100%) 0 0/4.6em 100% repeat-x;
+  -webkit-background-clip:text;background-clip:text}
+.kt-line .kt-in{color:transparent;-webkit-text-stroke:1.5px rgba(160,23,117,.7)}
+.kt-in em{font-style:normal;display:inline-block;margin:0 .18em;color:#F38130;-webkit-text-fill-color:#F38130;-webkit-text-stroke:0;transform:translateY(-.06em);font-size:.5em;vertical-align:middle}
+
+/* router: "Bring 5G home" slides behind the top of the card */
+.router .kt{margin:0 calc(-1*var(--pad)) -.30em;font-size:clamp(96px,27vw,300px)}
+.router .kt-row{padding:.06em 0 .12em}
+.router .router-card{position:relative;z-index:1}
+@media (min-width:760px){.router .kt{margin-bottom:-.34em}}
+
+/* community: two rows of the causes, sliding in opposite directions */
+.csr .kt{font-size:clamp(66px,19vw,210px);margin:0 0 clamp(26px,4vw,56px)}
+.csr .kt-row{padding:.02em 0 .08em}
+.csr .kt-line{margin-top:-.06em}
+
+@media (prefers-reduced-motion:reduce){
+  .gl i,.gl b{transition:none}
+  .kt-in{will-change:auto}
+}
+
+/* fix carried from the phone-smoothness pass: its solid .92 white made the bundle-finder answers white-on-white on phones */
+@media (hover:none),(max-width:959px){ .fd-opt{background-color:rgba(255,255,255,.14)} }
