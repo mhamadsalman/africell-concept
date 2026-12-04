@@ -15,6 +15,27 @@
   // touch screens report their scroll position late while they glide (afscroll.js): there the pinned scenes are drawn on every
   // frame from AfScroll's position, never from the stepping number of a scroll event
   const eased = !!(window.AfScroll && window.AfScroll.touch);
+  /* a pinned scene. Desktop: ScrollTrigger pins it, as always. Touch: CSS sticky holds it - the phone's own compositor stops it on
+     the exact frame, where a script switching it to fixed acts on a late scroll number and lets the scene slip before it catches */
+  const pinScene = (el, dist, render, before) => {
+    if (!eased) {
+      return ScrollTrigger.create({
+        trigger: el, start: 'top top', end: () => '+=' + dist(),
+        pin: true, anticipatePin: 1, invalidateOnRefresh: true,
+        onUpdate: self => render(self.progress), onRefresh: self => { if (before) before(); render(self.progress); }
+      });
+    }
+    const wrap = d.createElement('div'), cs = getComputedStyle(el);
+    wrap.className = 'pin-sticky'; wrap.style.marginTop = cs.marginTop; wrap.style.marginBottom = cs.marginBottom;
+    el.parentNode.insertBefore(wrap, el); wrap.appendChild(el);
+    el.style.marginTop = el.style.marginBottom = '0'; el.style.position = 'sticky'; el.style.top = '0';
+    const size = () => { wrap.style.height = (el.offsetHeight + dist()) + 'px'; };
+    size();
+    return ScrollTrigger.create({
+      trigger: wrap, start: 'top top', end: () => '+=' + dist(), invalidateOnRefresh: true,
+      onRefreshInit: size, onRefresh: self => { if (before) before(); render(self.progress); }
+    });
+  };
   const scrub = (st, render) => { let lp = -1; scrubbers.push(y => { const p = Math.max(0, Math.min(1, ((y == null ? window.scrollY : y) - st.start) / ((st.end - st.start) || 1))); if (y != null && p === lp) return; lp = p; render(p); }); };
 
   /* ---------------- swap a number / word with a soft roll ---------------- */
@@ -452,11 +473,7 @@
       void back;
     };
     const render = p => { if (fill) fill.style.transform = 'scaleX(' + p.toFixed(4) + ')'; set(Math.min(4, Math.floor(p * 5 * 0.999 + 0.0001))); };
-    const st = ScrollTrigger.create({
-      trigger: pin, start: 'top top', end: () => '+=' + Math.round(window.innerHeight * 1.7),
-      pin: true, anticipatePin: 1, invalidateOnRefresh: true,
-      onUpdate: self => { if (!eased) render(self.progress); }, onRefresh: self => render(self.progress)
-    });
+    const st = pinScene(pin, () => Math.round(window.innerHeight * 1.7), render);
     scrub(st, render);
   }
 
@@ -813,11 +830,7 @@
       arcs.forEach(el => { el.style.strokeDashoffset = off; });
       setTier(tierAt(p));
     };
-    const st = ScrollTrigger.create({
-      trigger: sec, start: 'top top', end: () => '+=' + Math.round(window.innerHeight * 2.6),
-      pin: true, anticipatePin: 1, invalidateOnRefresh: true,
-      onUpdate: self => { if (!eased) render(self.progress); }, onRefresh: self => render(self.progress)
-    });
+    const st = pinScene(sec, () => Math.round(window.innerHeight * 2.6), render);
     scrub(st, render);
     // tapping a tier jumps the scene to it
     $$('button[data-tier]', sec).forEach(b => b.addEventListener('click', () => {
@@ -864,12 +877,7 @@
       }
     };
     measure();
-    const st = ScrollTrigger.create({
-      trigger: $('.river-pin', sec), start: 'top top',
-      end: () => { measure(); return '+=' + Math.round((D.x1 - D.x0) * scale * 0.62); },
-      pin: true, anticipatePin: 1, invalidateOnRefresh: true,
-      onUpdate: self => { if (!eased) render(self.progress); }, onRefresh: self => { measure(); render(self.progress); }
-    });
+    const st = pinScene($('.river-pin', sec), () => { measure(); return Math.round((D.x1 - D.x0) * scale * 0.62); }, render, measure);
     scrub(st, render);
     render(0);
   }
