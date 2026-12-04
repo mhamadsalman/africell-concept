@@ -29,6 +29,9 @@
   renderer.setClearColor(0xffffff, 0);
 
   var mobile = Math.min(screen.width, screen.height) < 600 || /Android|iPhone|iPad/i.test(navigator.userAgent);
+  // touch screens: the scene holds its last frame while the finger scrolls, and the scroll exit is done by the
+  // compositor (transform/opacity on the stage) - no WebGL, no style recalc, no layout read in a scroll frame
+  var touch = mobile || !!(window.matchMedia && matchMedia('(hover: none), (pointer: coarse)').matches);
   var maxPR = mobile ? 1.5 : 1.75;
   var PR = Math.min(window.devicePixelRatio || 1, maxPR);
   renderer.setPixelRatio(PR);
@@ -315,11 +318,13 @@
   var litEl = d.getElementById('hxLit');
 
   /* ---------- layout per screen shape ---------- */
-  var W = 1, H = 1, L = {};
+  var W = 1, H = 1, L = {}, heroTop = 0, heroH = 1;
   function layout() {
     var r = hero.getBoundingClientRect();
+    heroTop = r.top + (window.scrollY || 0); heroH = Math.max(1, r.height);
     W = Math.max(1, canvas.clientWidth || r.width); H = Math.max(1, canvas.clientHeight || r.height);
-    renderer.setSize(W, H, false);
+    var sz = W + 'x' + H + '@' + renderer.getPixelRatio();
+    if (sz !== layout.sz) { layout.sz = sz; renderer.setSize(W, H, false); }   // a phone's toolbar resize must not reallocate the canvas
     camera.aspect = W / H;
     var a = W / H;
     if (POSTER) {
@@ -344,7 +349,7 @@
   }
   if (POSTER) { mapG.visible = false; shadow.visible = false; labels.forEach(function (l) { l.el.style.display = 'none'; }); }
   layout();
-  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(layout, 120); });
+  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { layout(); spDone = -1; applyScroll(); }, 120); });
 
   /* ---------- input: mouse on desktop, tilt on phones ---------- */
   var mx = 0, my = 0, tx = 0, ty = 0;
@@ -358,7 +363,34 @@
   var t0 = performance.now() + Math.max(0, (window.__hxHold || 0) - performance.now()), skip = POSTER || root.classList.contains('intro-done');
   function finishIntro() { skip = true; root.classList.add('intro-done'); }
   ['wheel', 'touchmove', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { if (!skip) finishIntro(); }, { passive: true, once: true }); });
-  window.addEventListener('scroll', function () { if (!skip && (window.scrollY || 0) > 12) finishIntro(); }, { passive: true });
+  /* ---------- scroll: read once per scroll event (never inside the frame), styles written only when they change ---------- */
+  var inner = hero.querySelector('.hx-inner'), stage = hero.querySelector('.hx-stage');
+  var scrollY0 = window.scrollY || 0, sp = 0, spDone = -1, scrollT = -1e9, touching = false;
+  function applyScroll() {
+    sp = Math.max(0, Math.min(1, (scrollY0 - heroTop) / heroH));
+    var q = Math.round(sp * 1000) / 1000;
+    if (q === spDone) return;
+    spDone = q;
+    // the text lifts and fades; the stage fades in the last stretch (was CSS calc on --hx-p, which recalculated the whole hero every frame)
+    if (inner) { inner.style.transform = q ? 'translate3d(0,' + (-110 * q).toFixed(1) + 'px,0)' : ''; inner.style.opacity = q ? Math.max(0, 1 - q * 1.7).toFixed(3) : ''; }
+    if (stage) {
+      var so = Math.max(0, 1 - Math.max(0, q - 0.55) * 2.4);
+      stage.style.opacity = so < 1 ? so.toFixed(3) : '';
+      // touch: the dive is the compositor's - the stage sinks slower than the page and grows, the canvas is not redrawn
+      if (touch) stage.style.transform = q ? 'translate3d(0,' + (q * heroH * 0.32).toFixed(1) + 'px,0) scale(' + (1 + q * 0.22).toFixed(4) + ')' : '';
+    }
+  }
+  window.addEventListener('scroll', function () {
+    scrollY0 = window.scrollY || 0; scrollT = performance.now();
+    if (!skip && scrollY0 > 12) finishIntro();
+    applyScroll();
+  }, { passive: true });
+  if (touch) {
+    window.addEventListener('touchstart', function () { touching = true; scrollT = performance.now(); }, { passive: true });
+    var lift = function () { touching = false; scrollT = performance.now(); };
+    window.addEventListener('touchend', lift, { passive: true }); window.addEventListener('touchcancel', lift, { passive: true });
+  }
+  applyScroll();
 
   function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
   function easeIO(x) { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
@@ -375,6 +407,8 @@
   function frame(now) {
     running = false;
     if (!visible || d.hidden) return;
+    // touch: while the finger is down or the page is still gliding, hold the last frame - the compositor moves it
+    if (touch && firstDone && (now - scrollT < (touching ? 3000 : 280))) { last = now; start(); return; }
     var dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
     if (frames < 90) { frames++; if (dt > 0.034) slow++; if (frames === 90 && slow > 45 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); layout(); } }
     if (!skip && (root.classList.contains('stall') || /#still/.test(location.hash))) skip = true;   // frame-starved: show the finished scene
@@ -383,9 +417,9 @@
     if (it > 4) skip = true;
     U.uTime.value = clock;
 
-    // scroll progress through the hero (0 at top, 1 when it has left)
-    var hr = hero.getBoundingClientRect(), sp = Math.max(0, Math.min(1, -hr.top / Math.max(1, hr.height)));
-    hero.style.setProperty('--hx-p', sp.toFixed(4));
+    // scroll progress through the hero (0 at top, 1 when it has left): cached by the scroll listener; on touch the 3D ignores it
+    var sp = 0;
+    if (!touch) { var hr = hero.getBoundingClientRect(); scrollY0 = heroTop - hr.top; applyScroll(); sp = Math.max(0, Math.min(1, -hr.top / heroH)); }
 
     mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
 
@@ -447,7 +481,8 @@
       var x = (lb.v.x * 0.5 + 0.5) * W, y = (-lb.v.y * 0.5 + 0.5) * H;
       var shown = lb.v.z < 1 && x > -40 && x < W + 40 && y > 0 && y < H && (lb.kind === '5g' ? it > 1.7 : lit * 1.08 > lb.ign + 0.04);
       if (lb.kind === '5g') { if (!lb.w) lb.w = lb.el.offsetWidth; if (L.chip[2]) x -= lb.w; x = Math.max(12, Math.min(W - lb.w - 12, x)); }
-      lb.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+      var tf = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+      if (lb.tf !== tf) { lb.tf = tf; lb.el.style.transform = tf; }
       if (lb.on !== shown) { lb.on = shown; lb.el.classList.toggle('on', shown); }
     }
 

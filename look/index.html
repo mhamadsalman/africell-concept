@@ -44,6 +44,7 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap&text=0123456789" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/look.css">
+<link rel="stylesheet" href="assets/n87scene.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
@@ -54,6 +55,7 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
 <script defer src="assets/dust.js"></script>
 <script defer src="assets/site.js"></script>
 <script defer src="assets/look.js"></script>
+<script defer src="assets/n87scene.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -263,7 +265,13 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
       </ul>
     </div>
     <div class="numbers-photo" data-reveal>
-      <figure class="frame n87-banner" data-wipe><img src="assets/img/af/n87-banner.jpg" srcset="assets/img/af/n87-banner-s.jpg 900w, assets/img/af/n87-banner.jpg 1600w" sizes="(min-width:960px) 46vw, 100vw" width="1600" height="750" loading="eager" fetchpriority="low" decoding="async" alt="Africell's 87 campaign: five friends sit on the grass in Banjul beside a giant 87 and the words Our new start. Everything stays the same, only the way you dial your number changes."></figure>
+      <figure class="frame n87-banner n87s" id="n87s" role="img" aria-label="Africell's 87 campaign: five friends sit on the grass in Banjul beside a giant 87 and the words Our new start. Everything stays the same, only the way you dial your number changes.">
+        <img class="n87s-bg" src="assets/img/af/n87/bg.jpg" srcset="assets/img/af/n87/bg-s.jpg 1000w, assets/img/af/n87/bg.jpg 1600w" sizes="(min-width:960px) 46vw, 260vw" width="1600" height="750" alt="" decoding="async">
+        <div class="n87s-num" aria-hidden="true"><div class="n87s-float"><span class="n87s-burst"></span><img class="n87s-glow" src="assets/img/af/n87/n87-glow.webp" width="344" height="243" alt=""><img class="n87s-off" src="assets/img/af/n87/n87-off.webp" width="568" height="367" alt=""><img class="n87s-on" src="assets/img/af/n87/n87.webp" width="568" height="367" alt=""></div></div>
+        <img class="n87s-badge" src="assets/img/af/n87/badge.webp" width="480" height="207" alt="" aria-hidden="true">
+        <img class="n87s-people" src="assets/img/af/n87/people.webp" width="781" height="432" alt="" aria-hidden="true">
+        <p class="n87s-cap" aria-hidden="true">Everything stays the same<span>Only the way you dial your number changes</span></p>
+      </figure>
     </div>
   </div>
 </section>

@@ -44,5 +44,8 @@
     });
     el.addEventListener('pointerleave', function () { mx = 0; my = 0; kick(); });
   }
+  // pre-decode every layer off the main thread before it scrolls in, so the first frames of the rise never wait on a decode
+  var dec = function () { Array.prototype.forEach.call(el.querySelectorAll('img'), function (im) { if (im.decode) im.decode().catch(function () {}); }); };
+  if (w.requestIdleCallback) w.requestIdleCallback(dec, { timeout: 2500 }); else setTimeout(dec, 1200);
   kick();
 })();

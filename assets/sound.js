@@ -14,10 +14,15 @@
   // website level: felt, not heard (-32 LUFS on the page; smooth.py prints PAGE SOUND LEVEL ... PASS/FIX and the factor to apply here)
   var LIVE_GAIN = 0.22;
 
+  // the noise samples are made before the first touch (idle time), so the touch handler only wires nodes
+  var NZ = {};
+  function noiseData(R) {
+    var n = M.round(R * 2); if (NZ[n]) return NZ[n];
+    var d = new Float32Array(n), rr = rng(3); for (var i = 0; i < n; i++) d[i] = rr() * 2 - 1; return (NZ[n] = d);
+  }
   function Engine(ctx) {
     var R = ctx.sampleRate, E = {}, r = rng(17);
-    var n = M.round(R * 2), NOISE = ctx.createBuffer(1, n, R), nd = NOISE.getChannelData(0), rr = rng(3);
-    for (var i = 0; i < n; i++) nd[i] = rr() * 2 - 1;
+    var NOISE = ctx.createBuffer(1, M.round(R * 2), R); NOISE.getChannelData(0).set(noiseData(R));
     var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; comp.attack.value = 0.005; comp.release.value = 0.3;
     var master = ctx.createGain(); master.gain.value = 0; comp.connect(master); master.connect(ctx.destination);
     // space without a convolver: a short filtered feedback echo
@@ -41,7 +46,7 @@
       [[1, 1], [2.76, 0.3], [5.4, 0.1]].forEach(function (h, i) { osc(t, 'sine', f * h[0], f * h[0], 0, 0.003, v * h[1], d / (1 + i * 0.8), p); });
     }
     var FX = {
-      hello: function (t) { noise(t, 0.8, 'bandpass', 300, 2000, 1.1, 0.22, 0.45, 0); bell(t + 0.62, 1046.5, 0.3, 1.6, -0.1); bell(t + 0.74, 1568, 0.22, 1.8, 0.15); },
+      hello: function (t) { noise(t, 0.8, 'bandpass', 300, 2000, 1.1, 0.22, 0.1, 0); bell(t + 0.12, 1046.5, 0.3, 1.6, -0.1); bell(t + 0.24, 1568, 0.22, 1.8, 0.15); },
       tap: function (t) { osc(t, 'sine', 920, 620, 0.06, 0.002, 0.32, 0.09); noise(t, 0.018, 'highpass', 4200, 4200, 0.7, 0.06, 0.001); },
       tick: function (t) { noise(t, 0.016, 'bandpass', 2800, 2500, 2.2, 0.24, 0.001); osc(t, 'sine', 1800, 1800, 0, 0.001, 0.06, 0.03); },
       whoosh: function (t) { noise(t, 0.9, 'bandpass', 260, 1700, 1.2, 0.2, 0.5, -0.2); noise(t + 0.08, 0.8, 'bandpass', 380, 2300, 1.6, 0.1, 0.45, 0.25); },
@@ -54,37 +59,77 @@
       swell: function (t) { noise(t, 2.6, 'bandpass', 180, 1200, 0.9, 0.16, 2.2, 0); bell(t + 1.6, 784, 0.16, 3.5, -0.3); bell(t + 1.9, 1174.7, 0.12, 3.5, 0.3); }
     };
     E.fx = function (name, t) { if (FX[name]) FX[name](t); };
-    E.begin = function (t) { master.gain.setValueAtTime(0, t); master.gain.linearRampToValueAtTime(LIVE_GAIN, t + 0.6); };
+    E.begin = function (t) { master.gain.setValueAtTime(0, t); master.gain.linearRampToValueAtTime(LIVE_GAIN, t + 0.04); };   // short fade-in: no click, no gap
     E.mute = function (m, t) { master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(m ? 0 : LIVE_GAIN, t, 0.12); };
     return E;
   }
 
   var S = { on: false, muted: false, scene: 'main' };
-  var logMode = !!W.__vt, ctx = null, eng = null, iv = null;
+  var logMode = !!W.__vt, ctx = null, eng = null, begun = false, listening = false;
   if (logMode) W.__sndlog = [];
   function now() { return logMode ? performance.now() / 1000 : (ctx ? ctx.currentTime + 0.02 : 0); }
   function log(cmd, arg) { W.__sndlog.push({ t: now(), cmd: cmd, arg: arg }); }
-  S.start = function () {
-    if (S.on) { if (S.muted) S.mute(false); return; }
+  // THE UNLOCK: every gesture kind, document level, capture, passive. Phones: a scroll is no gesture, but the touchend of a
+  // short swipe, a tap, a click or a key is - whichever comes first unlocks. The listeners stay until the context RUNS
+  // (a touchstart that turns into a scroll may be refused), then go away. No retry loop: only real gestures retry.
+  var EV = ['pointerdown', 'touchstart', 'touchend', 'pointerup', 'click', 'keydown'], LO = { capture: true, passive: true };
+  function listen(on) {
+    if (on === listening) return; listening = on;
+    EV.forEach(function (e) { (on ? document.addEventListener : document.removeEventListener).call(document, e, gesture, LO); });
+  }
+  function silentTick() {                                     // iOS: one silent sample inside the gesture opens the output
+    try { var o = ctx.createBufferSource(); o.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); o.connect(ctx.destination); o.start(0); } catch (e) { /* */ }
+  }
+  function running() { return ctx && ctx.state === 'running'; }
+  function settle() { if (running()) { listen(false); if (S.debug.perfRunning == null) S.debug.perfRunning = performance.now(); if (!begun) beginNow(); } }
+  function beginNow() {                                        // first sound: scheduled right at the clock, heard within ~20-40 ms
+    begun = true; var t = ctx.currentTime + 0.005; eng.begin(t); eng.fx('hello', t);
+    S.debug.firstAt = t; S.debug.ctxAtBegin = ctx.currentTime; S.debug.perfAtBegin = performance.now();
+  }
+  function gesture(ev) {
+    if (S.debug.gestureAt == null) { S.debug.gestureAt = performance.now(); S.debug.gestureType = ev && ev.type; }
+    if (logMode) { listen(false); S.start(); return; }
+    if (S.muted && S.on) return;
+    if (!ctx) { S.start(); return; }
+    if (!running()) { silentTick(); try { var pr = ctx.resume(); if (pr && pr.then) pr.then(settle, function () { /* */ }); } catch (e) { /* */ } }
+    settle();
+  }
+  S.debug = {};
+  S.start = function () {                                      // safe to call twice, from any gesture handler (site.js included)
+    if (S.on) { if (S.muted) S.mute(false); else if (ctx && !running()) gesture({ type: 'start' }); return; }
     S.on = true; S.muted = false; S.ui();
-    if (logMode) { log('begin'); log('fx', 'hello'); return; }
+    if (logMode) { begun = true; log('begin'); log('fx', 'hello'); return; }
     var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* */ }
-    ctx = new AC({ latencyHint: 'playback' }); if (ctx.resume) ctx.resume();
-    try { var o = ctx.createBufferSource(); o.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); o.connect(ctx.destination); o.start(0); } catch (e) { /* */ }
-    eng = Engine(ctx); var t = ctx.currentTime + 0.05; eng.begin(t); eng.fx('hello', t + 0.02);
-    document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (!S.muted) ctx.resume(); });
+    try { ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { try { ctx = new AC(); } catch (e2) { return; } }
+    silentTick();
+    try { var pr = ctx.resume && ctx.resume(); if (pr && pr.then) pr.then(settle, function () { /* */ }); } catch (e) { /* */ }
+    eng = Engine(ctx);
+    S.debug.ctx = ctx;
+    // scheduled at once on the new clock: a refused gesture leaves the clock frozen at 0, so the hello still sounds the
+    // instant a later gesture lets it run - never late, never twice
+    beginNow();
+    ctx.onstatechange = function () {
+      if (running()) settle();
+      else if (!document.hidden && !S.muted && ctx.state !== 'closed') listen(true);   // iOS interruption (call, Siri): the next touch brings it back
+    };
+    settle();
   };
+  document.addEventListener('visibilitychange', function () {
+    if (!ctx) return;
+    if (document.hidden) { if (ctx.state === 'running') ctx.suspend(); }
+    else if (!S.muted) { var pr = ctx.resume(); if (pr && pr.then) pr.then(settle, function () { listen(true); }); listen(!running()); }
+  });
   S.mute = function (m) {
     S.muted = m; S.ui();
     if (logMode) { log('mute', m); return; }
-    if (!eng) return; if (!m && ctx.state === 'suspended') ctx.resume(); eng.mute(m, ctx.currentTime);
+    if (!eng) return; if (!m && !running()) { ctx.resume(); listen(true); } eng.mute(m, ctx.currentTime);
   };
   S.toggle = function () { if (!S.on) S.start(); else S.mute(!S.muted); };
   S.fx = function (name) {
     if (!S.on || S.muted) return;
     if (logMode) { log('fx', name); return; }
-    if (eng) eng.fx(name, now());
+    if (eng && begun) eng.fx(name, now());
   };
   S.setScene = function (name) { S.scene = name; };
   S.render = function (events, seconds, rate) {
@@ -105,14 +150,11 @@
   };
   function wire() {
     // no visible button (his call 2026-12-03): sound arms itself on the first touch anywhere and plays from then on
-    var armed = false, EV = ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'];
-    var arm = function () { if (armed) return; armed = true; EV.forEach(function (e) { W.removeEventListener(e, arm, true); }); S.start(); };
-    EV.forEach(function (e) { W.addEventListener(e, arm, { capture: true, passive: true }); });
     S.ui();
     // soft taps on buttons, links and choices
     document.addEventListener('click', function (e) {
       var el = e.target.closest && e.target.closest('button, .btn, a, [role="button"], input[type="range"]');
-      if (!el || !armed) return; S.fx('tap');
+      if (!el || !begun) return; S.fx('tap');
     }, true);
     // a whisper of air as each section arrives (never more than one every 1.6 s)
     if ('IntersectionObserver' in W) {
@@ -132,6 +174,8 @@
       }, { threshold: 0.25 }).observe(ftr);
     }
   }
+  listen(true);                                                // armed at once, before DOMContentLoaded: the very first touch counts
+  (W.requestIdleCallback || function (f) { setTimeout(f, 200); })(function () { noiseData(48000); noiseData(44100); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
   W.AfSound = S;
   W.__renderSound = S.render;

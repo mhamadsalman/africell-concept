@@ -254,6 +254,22 @@ html:not(.js) .hero-title .l3 em{color:#A01775}
 .hx-wait .hero-title .ch,.hx-wait [data-hero],.hx-wait .hdr{animation-play-state:paused!important}
 .intro-done .hero-title .ch,.intro-done [data-hero],.intro-done .hdr{animation:none!important}
 .stall *,.stall *::before,.stall *::after{animation:none!important;transition:none!important}
+/* ===== HERO ON TOUCH (2026-12-04): the scroll exit is compositor-only - own layers for the text and the stage, a still sunburst,
+   no blend-mode group over the animated blobs, and the intro without blur filters (blur repaints every frame on a phone) ===== */
+@media (hover:none),(pointer:coarse){
+  .hx-inner,.hx-stage{will-change:transform,opacity}
+  .hx-rays{animation:none;will-change:auto}
+  .hx-bg::after{mix-blend-mode:normal;opacity:.035}
+  @keyframes hxCh{0%{transform:translate3d(0,105%,0) rotate(7deg);opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}
+  @keyframes heroUp{0%{opacity:0;transform:translate3d(0,26px,0)}100%{opacity:1;transform:none}}
+  /* the two glowing dots: box-shadow animations repaint and restyle every frame - the same pulse as a scaled, faded ring */
+  .hx-eyebrow .pulse{position:relative;animation:none}
+  .hx-eyebrow .pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:#F38130;opacity:0;animation:hxPulseT 2.4s infinite}
+  @keyframes hxPulseT{0%{transform:scale(1);opacity:.55}70%{transform:scale(3.86);opacity:0}100%{transform:scale(1);opacity:0}}
+  .hx-5g b{position:relative;animation:none}
+  .hx-5g b::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:-1;box-shadow:0 0 0 9px rgba(243,129,48,.06),0 0 40px 8px rgba(243,129,48,.7);opacity:0;animation:hx5gT 2.6s ease-in-out infinite}
+  @keyframes hx5gT{50%{opacity:1}}
+}
 
 /* ---------- marquee ---------- */
 .marquee{position:relative;overflow:hidden;border-block:1px solid var(--line);background:linear-gradient(90deg,rgba(144,44,142,.1),rgba(160,23,117,.16),rgba(144,44,142,.1))}
