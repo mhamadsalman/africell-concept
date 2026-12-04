@@ -15,10 +15,11 @@
   function staticHero() { root.classList.add('hx-static'); root.classList.remove('hx-live'); }
   if ((reduce && !POSTER) || !window.THREE || !canvas) { staticHero(); return; }
   var T = window.THREE;
+  var AA = !/[?&]aa=0/.test(qs);   // ?aa=0 : a test switch (the scene without multisampling)
 
   var renderer;
   try {
-    renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: POSTER, premultipliedAlpha: true });
+    renderer = new T.WebGLRenderer({ canvas: canvas, antialias: AA, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: POSTER, premultipliedAlpha: true });
   } catch (e) { staticHero(); return; }
   if (!renderer.getContext()) { staticHero(); return; }
 
@@ -29,9 +30,33 @@
   renderer.setClearColor(0xffffff, 0);
 
   var mobile = Math.min(screen.width, screen.height) < 600 || /Android|iPhone|iPad/i.test(navigator.userAgent);
+  // touch screens scroll off the main thread: there the scene stays LIVE through the scroll (the same dive as on a desktop),
+  // but it never reads layout or restyles the hero inside a frame, and it follows the scroll through a short ease
+  var touch = mobile || !!(window.matchMedia && matchMedia('(hover: none), (pointer: coarse)').matches);
   var maxPR = mobile ? 1.5 : 1.75;
-  var PR = Math.min(window.devicePixelRatio || 1, maxPR);
+  var prQ = +((qs.match(/[?&]pr=([\d.]+)/) || [])[1]) || 0;   // ?pr=N : a test switch
+  var PR = prQ || Math.min(window.devicePixelRatio || 1, maxPR);
+  // a pixel budget on touch screens: a phone keeps its 1.5, a tablet at 2x no longer draws 3 million pixels a frame
+  if (touch && !prQ) PR = Math.max(1, Math.min(PR, Math.sqrt(2.0e6 / Math.max(1, hero.clientWidth * hero.clientHeight))));
   renderer.setPixelRatio(PR);
+  // phones with compositor scroll-driven CSS (Chrome on Android) let the compositor lift and fade the text; iPhones run
+  // such animations on the main thread, so there the two styles are written by this script, eased (see the frame)
+  var SDA = touch && !/[?&]sda=0/.test(qs) && !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()') && CSS.supports('view-timeline-name: --hx') && !CSS.supports('-webkit-touch-callout: none'));
+  if (touch) root.classList.add('hx-touch');
+  if (SDA) root.classList.add('hx-sda');
+  // the sunburst on touch screens: drawn once into a small canvas, and that one plain texture turns. The CSS version is a conic
+  // gradient under a radial mask on a layer wider than two screens - a phone has to mask it again on every frame of the turn
+  if (touch && /[?&]raysc=1/.test(qs)) (function () {   // ?raysc=1 : a test switch, off until a real phone shows it wins
+    var el = hero.querySelector('.hx-rays'); if (!el) return;
+    var N = 1280, c = d.createElement('canvas'); c.width = c.height = N; var g = c.getContext('2d'); if (!g) return;
+    g.translate(N / 2, N / 2); g.fillStyle = 'rgba(160,23,117,.06)';
+    for (var a = 0; a < 360; a += 7) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, N, (a - 90) * Math.PI / 180, (Math.min(360, a + 1.4) - 90) * Math.PI / 180); g.closePath(); g.fill(); }
+    g.globalCompositeOperation = 'destination-in';
+    var r = g.createRadialGradient(0, 0, 0, 0, 0, N / 2);
+    r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(0.47143, 'rgba(0,0,0,.5)'); r.addColorStop(0.98571, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r; g.fillRect(-N / 2, -N / 2, N, N);
+    c.className = 'hx-rays-cv'; el.appendChild(c); root.classList.add('hx-raysc');
+  })();
 
   var scene = new T.Scene();
   var camera = new T.PerspectiveCamera(34, 1, 0.1, 80);
@@ -315,11 +340,13 @@
   var litEl = d.getElementById('hxLit');
 
   /* ---------- layout per screen shape ---------- */
-  var W = 1, H = 1, L = {};
+  var W = 1, H = 1, L = {}, heroTop = 0, heroH = 1;
   function layout() {
     var r = hero.getBoundingClientRect();
+    heroTop = r.top + (window.scrollY || 0); heroH = Math.max(1, r.height);
     W = Math.max(1, canvas.clientWidth || r.width); H = Math.max(1, canvas.clientHeight || r.height);
-    renderer.setSize(W, H, false);
+    var sz = W + 'x' + H + '@' + renderer.getPixelRatio();
+    if (sz !== layout.sz) { layout.sz = sz; renderer.setSize(W, H, false); }   // a phone's toolbar resize must not reallocate the canvas
     camera.aspect = W / H;
     var a = W / H;
     if (POSTER) {
@@ -344,7 +371,14 @@
   }
   if (POSTER) { mapG.visible = false; shadow.visible = false; labels.forEach(function (l) { l.el.style.display = 'none'; }); }
   layout();
-  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(layout, 120); });
+  var rz, rzW = window.innerWidth;
+  window.addEventListener('resize', function () {
+    // a phone's toolbar sliding away changes only the height, and the hero is sized in svh: nothing to redo, nothing to reallocate
+    if (touch && window.innerWidth === rzW) return;
+    rzW = window.innerWidth; clearTimeout(rz); rz = setTimeout(layout, 120);
+  });
+  window.addEventListener('load', layout);
+  if (d.fonts && d.fonts.ready) d.fonts.ready.then(layout);   // late fonts can move the hero's height: measure again, once
 
   /* ---------- input: mouse on desktop, tilt on phones ---------- */
   var mx = 0, my = 0, tx = 0, ty = 0;
@@ -367,7 +401,20 @@
   }
   function finishIntro() { skip = true; root.classList.add('intro-done'); }
   ['wheel', 'touchmove', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function h() { if (waiting) return; window.removeEventListener(ev, h); if (!skip) finishIntro(); }, { passive: true }); });
-  window.addEventListener('scroll', function () { if (!skip && !waiting && (window.scrollY || 0) > 12) finishIntro(); }, { passive: true });
+  /* ---------- scroll: the position is taken once per scroll event; a touch frame never reads layout ---------- */
+  var inner = hero.querySelector('.hx-inner'), stage = hero.querySelector('.hx-stage');
+  var scrollY0 = window.scrollY || 0, spS = -1, spW = -1;
+  window.addEventListener('scroll', function () {
+    scrollY0 = window.scrollY || 0;
+    if (!skip && !waiting && scrollY0 > 12) finishIntro();
+  }, { passive: true });
+  // the hero's scroll exit on touch: the text lifts and fades, the stage fades in the last stretch - the same numbers as the
+  // CSS calc on --hx-p, written straight onto the two elements (a variable on the hero restyles every child, every frame)
+  function exitStyles(p) {
+    var q = Math.round(p * 2000) / 2000; if (q === spW) return; spW = q;
+    if (inner) { inner.style.transform = q ? 'translate3d(0,' + (-110 * q).toFixed(2) + 'px,0)' : ''; inner.style.opacity = q ? Math.max(0, 1 - q * 1.7).toFixed(3) : ''; }
+    if (stage) { var so = Math.max(0, Math.min(1, 1 - Math.max(0, q - 0.55) * 2.4)); stage.style.opacity = so < 1 ? so.toFixed(3) : ''; }
+  }
 
   function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
   function easeIO(x) { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
@@ -376,7 +423,7 @@
   /* ---------- render loop: only while the hero is on screen ---------- */
   var visible = true, running = false, last = performance.now(), clock = 0, frames = 0, slow = 0, firstDone = false;
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) start(); }, { rootMargin: '80px' }).observe(hero);
+    new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) { spS = -1; start(); } }, { rootMargin: '80px' }).observe(hero);
   }
   d.addEventListener('visibilitychange', function () { if (!d.hidden) start(); });
   var tmpV = new T.Vector3(), tmpM = new T.Matrix4();
@@ -394,8 +441,19 @@
     U.uTime.value = clock;
 
     // scroll progress through the hero (0 at top, 1 when it has left)
-    var hr = hero.getBoundingClientRect(), sp = Math.max(0, Math.min(1, -hr.top / Math.max(1, hr.height)));
-    hero.style.setProperty('--hx-p', sp.toFixed(4));
+    var sp;
+    if (touch) {
+      // a phone reports its scroll position late (about 10 times a second while it glides after a flick): AfScroll carries the
+      // position forward between two reports, and the dive follows it through a short ease - never the raw, stepping number
+      var spT = Math.max(0, Math.min(1, ((window.AfScroll ? window.AfScroll.get(now) : scrollY0) - heroTop) / heroH));
+      spS = spS < 0 ? spT : spS + (spT - spS) * (1 - Math.exp(-dt / 0.07));
+      if (Math.abs(spT - spS) < 0.0004) spS = spT;
+      sp = spS;
+      if (!SDA) exitStyles(sp);
+    } else {
+      var hr = hero.getBoundingClientRect(); sp = Math.max(0, Math.min(1, -hr.top / Math.max(1, hr.height)));
+      hero.style.setProperty('--hx-p', sp.toFixed(4));
+    }
 
     mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
 
@@ -457,12 +515,14 @@
       var x = (lb.v.x * 0.5 + 0.5) * W, y = (-lb.v.y * 0.5 + 0.5) * H;
       var shown = lb.v.z < 1 && x > -40 && x < W + 40 && y > 0 && y < H && (lb.kind === '5g' ? it > 1.7 : lit * 1.08 > lb.ign + 0.04);
       if (lb.kind === '5g') { if (!lb.w) lb.w = lb.el.offsetWidth; if (L.chip[2]) x -= lb.w; x = Math.max(12, Math.min(W - lb.w - 12, x)); }
-      lb.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+      var tf = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+      if (lb.tf !== tf) { lb.tf = tf; lb.el.style.transform = tf; }
       if (lb.on !== shown) { lb.on = shown; lb.el.classList.toggle('on', shown); }
     }
 
     if (POSTER && clock > 1.2 && !window.__poster) { window.__poster = canvas.toDataURL('image/png'); }
-    if (!firstDone) { firstDone = true; root.classList.add('hx-live'); root.classList.remove('hx-static'); window.__hx = true; }
+    if (!firstDone) { firstDone = true; root.classList.add('hx-live'); root.classList.remove('hx-static'); window.__hx = true;
+      window.__hxStat = function () { return { gl: canvas.width + 'x' + canvas.height, pr: +renderer.getPixelRatio().toFixed(2), aa: AA ? 1 : 0, sda: SDA ? 1 : 0, touch: touch ? 1 : 0 }; }; }
     start();
   }
   function start() { if (!running && visible && !d.hidden) { running = true; requestAnimationFrame(frame); } }

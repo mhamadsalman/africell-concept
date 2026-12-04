@@ -13,10 +13,11 @@
   var back = function (t) { var c = 1.9; t = t - 1; return 1 + (c + 1) * t * t * t + c * t * t; };
   var fx = function (n) { try { if (w.AfSound && w.AfSound.on) w.AfSound.fx(n); } catch (e) { /* */ } };
   var mx = 0, my = 0, tx = 0, ty = 0, lit = false, whooshed = false, queued = false, live = true, first = true;
-  function frame() {
+  function frame(now) {
     queued = false;
     var r = el.getBoundingClientRect(), vh = w.innerHeight || 800;
-    var p = clamp((vh - r.top) / (vh * 0.86));
+    // a phone reports its scroll position late while it glides: AfScroll says how far the page really is past it
+    var p = clamp((vh - (r.top - (w.AfScroll ? w.AfScroll.ahead(now || performance.now()) : 0))) / (vh * 0.86));
     tx += (mx - tx) * 0.12; ty += (my - ty) * 0.12;
     var a = outC(seg(p, 0, 0.55)), rise = outC(seg(p, 0.12, 0.66)), pop = seg(p, 0.5, 0.8), slide = outC(seg(p, 0.42, 0.75)), capA = seg(p, 0.42, 0.52);
     bg.style.transform = 'translate3d(' + (tx * -6) + 'px,' + ((1 - a) * 4 + ty * -4) + '%,0) scale(' + (1.16 - 0.16 * a) + ')';
@@ -37,6 +38,7 @@
     new IntersectionObserver(function (es) { live = es[0].isIntersecting; if (live) kick(); }, { rootMargin: '120px 0px' }).observe(el);
   }
   w.addEventListener('scroll', function () { if (live) kick(); }, { passive: true });
+  if (w.AfScroll) w.AfScroll.on(function () { if (live) kick(); });   // a frame on every frame the page moves
   w.addEventListener('resize', kick, { passive: true });
   if (w.matchMedia && w.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     el.addEventListener('pointermove', function (e) {

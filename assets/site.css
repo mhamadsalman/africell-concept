@@ -151,9 +151,9 @@ a.code,a.num,a.code-card,a.help-big{color:inherit;text-decoration:none}
 .hx-c1{width:90vmax;height:60vmax;left:-38vmax;top:-30vmax;background:radial-gradient(closest-side,rgba(232,196,236,.9),rgba(232,196,236,0));animation:hxDrift 16s ease-in-out infinite alternate}
 .hx-c2{width:70vmax;height:52vmax;right:-30vmax;top:-12vmax;background:radial-gradient(closest-side,rgba(255,214,186,.85),rgba(255,214,186,0));animation:hxDrift 20s -6s ease-in-out infinite alternate-reverse}
 .hx-c3{width:80vmax;height:44vmax;left:10vmax;bottom:-26vmax;background:radial-gradient(closest-side,rgba(246,190,226,.7),rgba(246,190,226,0));animation:hxDrift 18s -3s ease-in-out infinite alternate}
-.hx-rays{width:240vmax;height:240vmax;left:50%;top:44%;margin:-120vmax 0 0 -120vmax;border-radius:0!important;opacity:.55;
+.hx-rays{width:112vmax;height:112vmax;left:50%;top:44%;margin:-56vmax 0 0 -56vmax;border-radius:0!important;opacity:.55;
   background:repeating-conic-gradient(from 0deg,rgba(160,23,117,.06) 0deg 1.4deg,rgba(160,23,117,0) 1.4deg 7deg);
-  -webkit-mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.5) 22%,transparent 46%);mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.5) 22%,transparent 46%);
+  -webkit-mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.5) 47.143%,transparent 98.571%);mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.5) 47.143%,transparent 98.571%);
   animation:hxSpin 140s linear infinite;will-change:transform}
 .hx-bg::after{content:"";position:absolute;inset:0;background:url(img/grain.png) repeat;opacity:.05;mix-blend-mode:multiply}
 @keyframes hxDrift{to{transform:translate3d(6vmax,4vmax,0) scale(1.12)}}
@@ -254,6 +254,37 @@ html:not(.js) .hero-title .l3 em{color:#A01775}
 .hx-wait .hero-title .ch,.hx-wait [data-hero],.hx-wait .hdr{animation-play-state:paused!important}
 .intro-done .hero-title .ch,.intro-done [data-hero],.intro-done .hdr{animation:none!important}
 .stall *,.stall *::before,.stall *::after{animation:none!important;transition:none!important}
+/* ===== HERO ON TOUCH (2026-12-04, second pass): the SAME picture and the SAME motion, built the way a phone's compositor wants it.
+   hero3d.js adds .hx-touch on touch screens (and .hx-sda where the compositor can run scroll-driven CSS). Nothing here changes
+   what is seen: the sunburst is drawn at its visible size (.hx-rays above), the grain is the multiply result as a plain image,
+   the two pulses are the same rings as transform/opacity instead of box-shadow, the text and the stage keep their own layers. ===== */
+.hx-touch .hx-bg::after{background-image:url(img/grain-m.png);mix-blend-mode:normal}
+.hx-touch .hx-eyebrow .pulse{position:relative;animation:none}
+.hx-touch .hx-eyebrow .pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:#F38130;opacity:0;animation:hxPulseT 2.4s infinite}
+@keyframes hxPulseT{0%{transform:scale(1);opacity:.55}70%{transform:scale(3.857);opacity:0}100%{transform:scale(1);opacity:0}}
+.hx-touch .hx-5g b{position:relative;box-shadow:none;animation:none}
+.hx-touch .hx-5g b::before,.hx-touch .hx-5g b::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:-1}
+.hx-touch .hx-5g b::before{box-shadow:0 0 0 5px rgba(243,129,48,.14),0 0 26px 4px rgba(243,129,48,.55);animation:hx5gA 2.6s ease-in-out infinite}
+.hx-touch .hx-5g b::after{box-shadow:0 0 0 9px rgba(243,129,48,.06),0 0 40px 8px rgba(243,129,48,.7);opacity:0;animation:hx5gB 2.6s ease-in-out infinite}
+@keyframes hx5gA{50%{opacity:0}}
+@keyframes hx5gB{50%{opacity:1}}
+.hx-raysc .hx-rays{background:none;-webkit-mask:none;mask:none}
+.hx-rays-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the purple bands' soft foot on touch screens: a white fade laid over the foot instead of a mask over the whole band (the page
+   under it is white, so the pixels are the same; a mask makes a phone redraw the whole band, video included, off screen every frame) */
+.is-touch .afm.band,.is-touch .g5-stage,.is-touch .river-stage{-webkit-mask-image:none;mask-image:none}
+.is-touch .afm.band::after,.is-touch .g5-stage::after,.is-touch .river-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;z-index:6;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,0),#fff)}
+.is-touch .g5-stage::after,.is-touch .river-stage::after{height:56px}
+/* the scroll exit of the text and the stage, on the compositor (the numbers of the calc() rules on .hx-inner and .hx-stage) */
+@supports (animation-timeline:view()){
+  .hx-sda .hx{view-timeline:--hx block}
+  .hx-sda .hx-inner{animation:hxExitText linear both;animation-timeline:--hx;animation-range:exit 0% exit 100%}
+  .hx-sda .hx-stage{animation:hxExitStage linear both;animation-timeline:--hx;animation-range:exit 0% exit 100%}
+}
+@keyframes hxExitText{0%{transform:translate3d(0,0,0);opacity:1}58.82%{opacity:0}100%{transform:translate3d(0,-110px,0);opacity:0}}
+@keyframes hxExitStage{0%,55%{opacity:1}96.67%,100%{opacity:0}}
+/* a section far from the screen stops its looping animations (site.js marks it .offscr) - they pick up where they stopped */
+.offscr,.offscr *,.offscr::before,.offscr::after,.offscr *::before,.offscr *::after{animation-play-state:paused!important}
 
 /* ---------- marquee ---------- */
 .marquee{position:relative;overflow:hidden;border-block:1px solid var(--line);background:linear-gradient(90deg,rgba(144,44,142,.1),rgba(160,23,117,.16),rgba(144,44,142,.1))}

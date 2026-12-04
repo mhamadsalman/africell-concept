@@ -112,13 +112,13 @@
   }
   var kq = false;
   function kick() { if (!kq) { kq = true; raf(slide); } }
-  function slide() {
+  function slide(now) {
     kq = false;
-    var vh = w.innerHeight;
+    var vh = w.innerHeight, ahead = w.AfScroll && !reduce ? w.AfScroll.ahead(typeof now === 'number' ? now : performance.now()) : 0;   // a gliding phone reports its position late
     blocks.forEach(function (b) {
       if (!b.live) return;
       var r = b.el.getBoundingClientRect();
-      var p = reduce ? .35 : Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+      var p = reduce ? .35 : Math.min(1, Math.max(0, (vh - (r.top - ahead)) / (vh + r.height)));
       var pr = (vh * .85) / (vh + r.height), S = .62 * (vh + r.height);
       b.rows.forEach(function (o) {
         var x = o.anchor ? (reduce ? o.rest : Math.min(0, Math.max(-o.range, o.rest + (p - pr) * S * o.dir)))
@@ -138,6 +138,7 @@
     measure();
     if (!reduce) {
       w.addEventListener('scroll', function () { if (w.__stall) slide(); else kick(); }, { passive: true });
+      if (w.AfScroll) w.AfScroll.on(kick);   // a frame on every frame the page moves
     }
     w.addEventListener('resize', measure, { passive: true });
     w.addEventListener('load', measure);

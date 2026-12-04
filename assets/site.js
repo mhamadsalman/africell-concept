@@ -10,7 +10,12 @@
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   const hasG = () => !!(window.gsap && !reduce);
   let lenis = null;
+  if (mm('(hover: none), (pointer: coarse)') || /Android|iPhone|iPad/i.test(navigator.userAgent)) root.classList.add('is-touch');
   const scrubbers = []; // pinned scenes register a render that can be re-run from the plain scroll position
+  // touch screens report their scroll position late while they glide (afscroll.js): there the pinned scenes are drawn on every
+  // frame from AfScroll's position, never from the stepping number of a scroll event
+  const eased = !!(window.AfScroll && window.AfScroll.touch);
+  const scrub = (st, render) => { let lp = -1; scrubbers.push(y => { const p = Math.max(0, Math.min(1, ((y == null ? window.scrollY : y) - st.start) / ((st.end - st.start) || 1))); if (y != null && p === lp) return; lp = p; render(p); }); };
 
   /* ---------------- swap a number / word with a soft roll ---------------- */
   function swapText(el, val) {
@@ -450,9 +455,9 @@
     const st = ScrollTrigger.create({
       trigger: pin, start: 'top top', end: () => '+=' + Math.round(window.innerHeight * 1.7),
       pin: true, anticipatePin: 1, invalidateOnRefresh: true,
-      onUpdate: self => render(self.progress), onRefresh: self => render(self.progress)
+      onUpdate: self => { if (!eased) render(self.progress); }, onRefresh: self => render(self.progress)
     });
-    scrubbers.push(() => render(Math.max(0, Math.min(1, (window.scrollY - st.start) / ((st.end - st.start) || 1)))));
+    scrub(st, render);
   }
 
   /* ---------------- rates: tabs (Calls · SMS · SIM) + a live talk calculator; TOK steps in when it is the smart pick ---------------- */
@@ -693,6 +698,8 @@
     $$('.afm.band, .g5.band').forEach(el => {
       gsap.fromTo(el, { clipPath: 'inset(0% 5% 0% 5% round 36px)' }, {
         clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.out',
+        // fully open = no clip at all: a clip left on the band makes a phone mask the whole band on every frame
+        onUpdate() { if (this.progress() >= 1) el.style.clipPath = el.style.webkitClipPath = 'none'; },
         scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 45%', scrub: 0.3 }
       });
     });
@@ -743,6 +750,7 @@
     // --- frame-starved browsers: keep GSAP and ScrollTrigger moving on a timer ---
     const nudge = () => { try { ScrollTrigger.update(); gsap.ticker.tick(); } catch (e) { /* */ } scrubbers.forEach(f => f()); };
     setInterval(() => { if (window.__stall) nudge(); }, 80);
+    if (eased) window.AfScroll.on(y => { if (!window.__stall) scrubbers.forEach(f => f(y)); });
     window.addEventListener('scroll', () => { if (window.__stall) nudge(); }, { passive: true });
 
     // --- keep measurements honest ---
@@ -808,9 +816,9 @@
     const st = ScrollTrigger.create({
       trigger: sec, start: 'top top', end: () => '+=' + Math.round(window.innerHeight * 2.6),
       pin: true, anticipatePin: 1, invalidateOnRefresh: true,
-      onUpdate: self => render(self.progress), onRefresh: self => render(self.progress)
+      onUpdate: self => { if (!eased) render(self.progress); }, onRefresh: self => render(self.progress)
     });
-    scrubbers.push(() => render(Math.max(0, Math.min(1, (window.scrollY - st.start) / ((st.end - st.start) || 1)))));
+    scrub(st, render);
     // tapping a tier jumps the scene to it
     $$('button[data-tier]', sec).forEach(b => b.addEventListener('click', () => {
       const i = +b.dataset.tier, target = [.18, .44, .69, .94][i];
@@ -860,9 +868,9 @@
       trigger: $('.river-pin', sec), start: 'top top',
       end: () => { measure(); return '+=' + Math.round((D.x1 - D.x0) * scale * 0.62); },
       pin: true, anticipatePin: 1, invalidateOnRefresh: true,
-      onUpdate: self => render(self.progress), onRefresh: self => { measure(); render(self.progress); }
+      onUpdate: self => { if (!eased) render(self.progress); }, onRefresh: self => { measure(); render(self.progress); }
     });
-    scrubbers.push(() => render(Math.max(0, Math.min(1, (window.scrollY - st.start) / ((st.end - st.start) || 1)))));
+    scrub(st, render);
     render(0);
   }
 
@@ -884,6 +892,20 @@
   initDock();
   initFinder();
   initFooterFx();
+  initOffscreen();
+
+  /* a section far from the screen stops its looping CSS animations (.offscr in site.css): a phone restyles and repaints for
+     every running animation on the page, also the ones nobody can see */
+  function initOffscreen() {
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(ents => ents.forEach(en => en.target.classList.toggle('offscr', !en.isIntersecting)), { rootMargin: '320px 0px' });
+    $$('main > section, main > nav, main > div, .ftr').forEach(el => io.observe(el));
+  }
+  /* ?perf=1 : a tiny meter (build, frames per second, worst frame) - loaded only when asked for */
+  if (/[?&]perf=1/.test(location.search)) {
+    const s = d.createElement('script'), b = $('meta[name="build"]');
+    s.src = 'assets/perf.js' + (b ? '?v=' + b.content : ''); d.head.appendChild(s);
+  }
 
   /* static mode (reduced motion / no GSAP): the 5G tiers are simple buttons */
   function init5GStatic() {

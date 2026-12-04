@@ -7,7 +7,8 @@
   'use strict';
   var d = document, M = Math;
   var reduce = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) return;
+  if (reduce || /[?&]dust=0/.test(location.search)) return;   // ?dust=0 : a test switch
+  var coarse = !!(W.matchMedia && W.matchMedia('(hover: none), (pointer: coarse)').matches) || /Android|iPhone|iPad/i.test(navigator.userAgent);
   var DPR = M.min(W.devicePixelRatio || 1, (W.matchMedia && W.matchMedia('(pointer: coarse)').matches) ? 1.25 : 1.75);
   // palettes: 'light' on white / pastel ground (brand colours, normal blend), 'band' on the purple bands (warm light, additive)
   var PAL = {
@@ -45,6 +46,9 @@
   function Layer(cv, o) {
     var L = this; L.cv = cv; L.ctx = cv.getContext('2d'); L.o = o; L.P = []; L.vis = false; L.W = 1; L.H = 1; L.pts = null; L.acc = 0;
     L.pal = PAL[o.pal || 'light'];
+    // the hero's thread fades out toward its top. On touch screens the same fade is drawn into the particles: a CSS mask over a
+    // live canvas is one more off-screen pass on the phone's GPU, every frame
+    if (coarse && cv.classList.contains('hx-dust')) { L.fadeTop = .35; cv.style.webkitMaskImage = 'none'; cv.style.maskImage = 'none'; }
     L.resize = function () {
       var r = cv.getBoundingClientRect(); L.W = M.max(1, r.width); L.H = M.max(1, r.height);
       cv.width = M.round(L.W * DPR); cv.height = M.round(L.H * DPR); L.pts = null;
@@ -110,6 +114,7 @@
       if (!draw) continue;
       var f = p.t / p.life, a = (f < .12 ? f / .12 : 1 - (f - .12) / .88) * (.7 + .3 * M.sin(T * 5 + p.tw));
       if (o.mode !== 'logo') a *= M.min(1, (p.y / L.H) * 1.6);   // the thread thins out as it rises
+      if (L.fadeTop) a *= M.max(0, M.min(1, p.y / (L.H * L.fadeTop)));
       ctx.globalAlpha = M.max(0, a) * L.pal.amax * (o.alpha || 1);
       var s = p.s * 4 * (1.1 - f * .35);
       ctx.drawImage(sprite(L.pal.cols[p.col], L.pal.core), p.x - s / 2, p.y - s / 2, s, s);
