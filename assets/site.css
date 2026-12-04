@@ -1521,3 +1521,15 @@ html:not(.js) .river-prog{display:none}
 .dock .door-ic .ico{width:14px;height:14px}
 .dock b{font-size:10px}
 @media (max-width:959px){html.dock-on body{padding-bottom:var(--dockh)}html.dock-on .concept-tag{bottom:calc(var(--dockh) + 10px)}.concept-tag{transition:opacity .5s,bottom .45s var(--ease)}}
+
+/* ===== PHONE SMOOTHNESS (2026-12-04): no live blur behind fixed bars on touch screens - it repaints every scroll frame ===== */
+@media (hover:none),(max-width:959px){
+  .hdr.scrolled,.dock,.hx-5g,.hx-proof,.hx .btn-ghost,.badge87,.cap,.fd-opt,.menu{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .hdr.scrolled{background:rgba(255,255,255,.97)!important}
+  .dock{background:rgba(255,255,255,.98)}
+  .hx-5g{background:rgba(255,255,255,.92)} .hx-proof{background:rgba(255,255,255,.9)} .hx .btn-ghost{background:rgba(255,255,255,.94)}
+  .dock,.hdr{will-change:transform;transform:translateZ(0)}
+  canvas{contain:strict}
+  .es-ring{will-change:transform}
+  .fd-opt{background-color:rgba(255,255,255,.92)}
+}

@@ -618,7 +618,8 @@
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.config({ ignoreMobileResize: true });
 
-    if (window.Lenis) {
+    const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
+    if (window.Lenis && !touch) {   // phones keep native scroll: smoothest there, and no per-frame scroll work
       lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 });
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add(t => { lenis.raf(t * 1000); });

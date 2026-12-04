@@ -54,7 +54,7 @@ window.AF_LAND="-548,-706,-548,-678,-532,-720,-532,-693,-516,-733,-516,-707,-516
   };
   const resize = () => {
     const n = layout(); if (!n) return;
-    L = n; DPR = Math.min(window.devicePixelRatio || 1, 2);
+    L = n; DPR = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
     const st = cv.style; st.left = n.bx + 'px'; st.top = n.by + 'px'; st.width = n.bw + 'px'; st.height = n.bh + 'px';
     cv.width = Math.round(n.bw * DPR); cv.height = Math.round(n.bh * DPR);
   };

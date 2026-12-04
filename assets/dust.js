@@ -8,7 +8,7 @@
   var d = document, M = Math;
   var reduce = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
-  var DPR = M.min(W.devicePixelRatio || 1, 1.75);
+  var DPR = M.min(W.devicePixelRatio || 1, (W.matchMedia && W.matchMedia('(pointer: coarse)').matches) ? 1.25 : 1.75);
   // palettes: 'light' on white / pastel ground (brand colours, normal blend), 'band' on the purple bands (warm light, additive)
   var PAL = {
     light: { cols: ['144,44,142', '160,23,117', '243,129,48', '196,96,190', '243,129,48'], blend: 'source-over', core: false, amax: .8 },
