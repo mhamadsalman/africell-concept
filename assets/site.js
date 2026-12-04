@@ -196,20 +196,13 @@
       ents.forEach(en => {
         if (!en.isIntersecting) return;
         const v = en.target;
-        attach(v);
+        if (!v.getAttribute('src')) {
+          v.src = v.dataset.src; v.load();
+          v.addEventListener('loadeddata', () => { if (vis.get(v)) play(v); }, { once: true });
+        }
         loader.unobserve(v);
       });
     }, { rootMargin: '700px 0px' });
-    const attach = v => {
-      if (v.getAttribute('src')) return;
-      v.preload = 'auto'; v.src = v.dataset.src; v.load();
-      v.addEventListener('loadeddata', () => { if (vis.get(v)) play(v); }, { once: true });
-    };
-    // the first video below the hero used to start loading in the middle of the first scroll (one long frame just after the hero
-    // left): it is attached while the visitor still looks at the hero, in idle time
-    const warm = () => setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { if (lazy[0] && (window.scrollY || 0) < 500) attach(lazy[0]); }), 2600);
-    if (root.classList.contains('su-on') && !window.__suIn) window.addEventListener('su:enter', warm, { once: true });
-    else if (d.readyState === 'complete') warm(); else window.addEventListener('load', warm, { once: true });
     const player = new IntersectionObserver(ents => {
       ents.forEach(en => {
         const v = en.target; vis.set(v, en.isIntersecting);
