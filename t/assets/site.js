@@ -15,6 +15,45 @@
   // touch screens report their scroll position late while they glide (afscroll.js): there the pinned scenes are drawn on every
   // frame from AfScroll's position, never from the stepping number of a scroll event
   const eased = !!(window.AfScroll && window.AfScroll.touch);
+  /* 1206u THE SITE TELLS YOU WHAT TO DO: assets/affordance.js (byte copy of Websites\\tools\\affordance.js). Tools (window.__vt),
+     #still and #intro-delay keep the plain page; reduced motion and ?afford=0 are the tool's own. */
+  const AF = window.Afford && !window.__vt && !/#still|intro-delay/.test(location.hash) ? window.Afford : null;
+  /* the ghost fingertip DRIVES the real control: apply(k) gets 0 -> 1 on its first pass and 1 -> 0 on its second, so the control
+     ends where it began; end(natural) once, after the last lift or when the visitor's own finger lands on `touch`. */
+  const driven = (touch, xy, apply, end) => {
+    let lastT = 0, loop = 1, over = false, tm = 0;
+    const fin = natural => { if (over) return; over = true; clearTimeout(tm); touch.removeEventListener('pointerdown', hit, true); touch.removeEventListener('touchstart', hit, true); if (end) end(natural); };
+    const hit = e => { if (e.isTrusted !== false) fin(false); };
+    touch.addEventListener('pointerdown', hit, true); touch.addEventListener('touchstart', hit, { capture: true, passive: true });
+    return (t, host) => {
+      if (t < lastT - 0.5) loop++; lastT = t;
+      const k = loop % 2 ? t : 1 - t;
+      if (!over) { apply(k, loop); if (loop >= 2 && t === 1 && !tm) tm = setTimeout(() => fin(true), 520); }
+      return xy(k, host);
+    };
+  };
+  /* WRAPPER around the shared tool (it is not edited): Afford binds its "the visitor touched it, never hint again" listeners the
+     moment demo()/tap() is called, so a scroll swipe that merely lands on a big control while the visitor is still on the way to
+     it would kill the hint before it was ever shown. Here the tool is called only on ARRIVAL: the thing is `share` in sight, the
+     visitor has been still for 450 ms, no other hint is on, `ready()` says yes. The returned function cancels a pending arrival
+     (the visitor really used the control first). */
+  const onArrive = (el, share, go, ready) => {
+    if (!AF || !el || !('IntersectionObserver' in window)) return () => {};
+    let iv = 0, done = false;
+    const vis = () => { const r = el.getBoundingClientRect(), H = window.innerHeight; return r.height > 0 && r.width > 0 ? (Math.min(r.bottom, H) - Math.max(r.top, 0)) / Math.min(r.height, H) : 0; };
+    const stop = () => { done = true; io.disconnect(); if (iv) clearInterval(iv); iv = 0; };
+    const tick = () => {
+      if (d.hidden || AF.sinceInput() < 450 || root.classList.contains('menu-open') || $('.afd-layer') || vis() < share || (ready && !ready())) return;
+      stop(); go();
+    };
+    const io = new IntersectionObserver(es => {
+      const on = es[es.length - 1].isIntersecting;
+      if (on && !iv && !done) iv = setInterval(tick, 180); else if (!on && iv) { clearInterval(iv); iv = 0; }
+    }, { threshold: [0, .5] });
+    io.observe(el);
+    return stop;
+  };
+  const NOW = { still: 0, share: 0.01 };   // the tool's own arrival: at once (ours has just said yes)
   /* a pinned scene. Desktop: ScrollTrigger pins it, as always. Touch: CSS sticky holds it - the phone's own compositor stops it on
      the exact frame, where a script switching it to fixed acts on a late scroll number and lets the scene slip before it catches */
   const pinScene = (el, dist, render, before) => {
@@ -686,6 +725,7 @@
     init5G();
     initRiver();
     initStory();
+    try { initAfford(); } catch (err) { if (window.console) console.error(err); }
 
     // --- split headings ---
     // split headings: each LINE rises out of its mask together, lines 90 ms apart - lands as the heading arrives
@@ -867,9 +907,11 @@
         else gsap.to(num, { v: T[i].v, duration: 0.55, ease: 'power3.out', overwrite: true, onUpdate: () => { val.textContent = Math.round(num.v); } });
       }
     };
+    const knob = $('.gauge-knob', sec);
     const render = p => {
-      const off = (100 - 100 * fillAt(p)).toFixed(2);
+      const f = fillAt(p), off = (100 - 100 * f).toFixed(2);
       arcs.forEach(el => { el.style.strokeDashoffset = off; });
+      if (knob) { const a = (135 + 270 * f) * Math.PI / 180; knob.setAttribute('transform', 'translate(' + (120 + 104 * Math.cos(a)).toFixed(1) + ' ' + (120 + 104 * Math.sin(a)).toFixed(1) + ')'); }
       setTier(tierAt(p));
     };
     // touch: the gauge climbs the four speeds on a clock and rests on the last; a tap on a tier sends the clock there (no scrolling)
@@ -882,6 +924,150 @@
       const y = st.start + (st.end - st.start) * target;
       if (lenis) lenis.scrollTo(y, { duration: 1.1 }); else window.scrollTo({ top: y, behavior: 'smooth' });
     }));
+    /* 1206u: THE ARC IS A REAL CONTROL (people took the gauge for a photo). A drag along it, or a tap on it, picks the nearest of
+       the four plans. Only a sideways drag is the gauge's: an up-down swipe stays the page's (touch-action: pan-y in look1206.css),
+       so the gauge never holds a visitor who wants to scroll on. */
+    const meter = $('.g5-meter', sec), TG = [.18, .44, .69, .94];
+    if (!meter) return;
+    let onUse = null;   // the visitor picked a plan with their own hand
+    const pick = (i, secs) => {
+      if (pl.go) { pl.go(TG[i], secs || 0.35); return; }
+      const y = st.start + (st.end - st.start) * TG[i];
+      if (lenis) lenis.scrollTo(y, { duration: 0.9 }); else window.scrollTo({ top: y, behavior: 'smooth' });
+    };
+    const tierAtXY = (x, y, loose) => {
+      const r = meter.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width * 104 / 240, dist = Math.hypot(x - cx, y - cy);
+      if (!loose && (dist < R * 0.62 || dist > R * 1.4)) return -1;            // a press starts on the ring, not on the number inside it
+      const a = (Math.atan2(y - cy, x - cx) * 180 / Math.PI + 225) % 360;       // 0 at the arc's start (bottom left), 270 at its end
+      const f = a > 315 ? 0 : Math.min(1, a / 270);
+      return f < .375 ? 0 : f < .575 ? 1 : f < .85 ? 2 : 3;
+    };
+    if (window.PointerEvent) {
+      let id = null, x0 = 0, y0 = 0, drag = false, last = -1;
+      const end = e => {
+        if (e.pointerId !== id) return;
+        if (e.type === 'pointerup' && !drag) { const i = tierAtXY(e.clientX, e.clientY); if (i >= 0) { pick(i, 0.5); if (onUse) onUse(); } }
+        id = null; drag = false; meter.classList.remove('is-drag');
+      };
+      meter.addEventListener('pointerdown', e => {
+        if (id !== null || (e.pointerType === 'mouse' && e.button) || tierAtXY(e.clientX, e.clientY) < 0) return;
+        id = e.pointerId; x0 = e.clientX; y0 = e.clientY; drag = false; last = -1;
+        try { meter.setPointerCapture(id); } catch (x) { /* */ }
+      });
+      meter.addEventListener('pointermove', e => {
+        if (e.pointerId !== id) return;
+        if (!drag) {
+          const dx = Math.abs(e.clientX - x0), dy = Math.abs(e.clientY - y0);
+          if (dx + dy < 7) return;
+          if (e.pointerType !== 'mouse' && dy > dx * 1.15) { try { meter.releasePointerCapture(id); } catch (x) { /* */ } id = null; return; }   // up-down: the page's swipe, not the gauge's
+          drag = true; meter.classList.add('is-drag');
+        }
+        const i = tierAtXY(e.clientX, e.clientY, true); if (i !== last) { last = i; pick(i, 0.3); if (onUse) onUse(); }
+      });
+      meter.addEventListener('pointerup', end); meter.addEventListener('pointercancel', end);
+    }
+    /* the hint: the scene's own clock climbs the speeds first (touch); when it rests the fingertip presses the arc at 40 and drags
+       it over the top to 100, twice - the gauge follows it, as it will follow the visitor - and the scene goes back to its rest */
+    if (AF) {
+      const inner = $('.g5-inner', sec) || sec;
+      let kicked = false;
+      const ready = () => {
+        if (!pl.go) return true;
+        const p = pl.at(); if (p >= 0.98) return true;
+        if (!kicked && p < 0.02) { kicked = true; pl.go(1, 2.7); }   // the visitor stopped just short of the pin: play it for them
+        return false;
+      };
+      const cancel = onArrive(meter, 0.6, () => {
+        let lastT = 0, loop = 1, over = false, tm = 0, li = -1, lp = 0;
+        const fin = natural => { if (over) return; over = true; clearTimeout(tm); inner.removeEventListener('pointerdown', hit, true); inner.removeEventListener('touchstart', hit, true); if (natural && pl.go) pl.go(1, 0.9); };
+        const hit = e => { if (e.isTrusted !== false) fin(false); };
+        inner.addEventListener('pointerdown', hit, true); inner.addEventListener('touchstart', hit, { capture: true, passive: true });
+        AF.demo(meter, Object.assign({ id: 'g5', touch: inner, hint: 'turn', loops: 2, travel: 1500, label: 'Drag to choose', labelAt: [.5, -.085],
+          path: t => {
+            if (t < lastT - 0.5) loop++; lastT = t;
+            if (!over && pl.go) {
+              const i = t < 0.19 ? 0 : t < 0.69 ? 1 : 2;
+              if (i !== li || loop !== lp) { li = i; lp = loop; pl.go(TG[i], i ? 0.3 : 0.5); }
+              if (loop >= 2 && t === 1 && !tm) tm = setTimeout(() => fin(true), 620);
+            }
+            const r = meter.getBoundingClientRect(), a = (216 + 108 * t) * Math.PI / 180, R = r.width * 104 / 240;   // 40 sits at 216 deg, 100 at 324
+            return { x: r.width / 2 + R * Math.cos(a), y: r.height / 2 + R * Math.sin(a) };
+          } }, NOW));
+      }, ready);
+      // the visitor picked a plan first: they know, no hint
+      const used = e => { if (e.isTrusted !== false) cancel(); };
+      onUse = cancel;
+      $$('button[data-tier]', sec).forEach(b => b.addEventListener('click', used));
+    }
+  }
+
+  /* ---------------- 1206u: the site tells a first-time visitor what to do (scroll, hold and move, tap) ---------------- */
+  function initAfford() {
+    if (!AF) return;
+    const sheetOpen = () => { const s = $('#sheet'); return !!s && s.getAttribute('aria-hidden') === 'false'; };
+    /* 1 THE FIRST SCREEN (phones): six seconds idle on the hero (its opening has landed by then) and the page itself glides down
+       a seventh of the screen, shows the doors row and glides home; again every six seconds until the first real scroll. Any touch
+       stops it where it is. Desktop keeps its own Scroll cue and its scrubbed hero. */
+    if (eased) AF.peek({ after: 6000, repeat: 6000, vh: 0.14, duration: 820, until: 'firstScroll', when: () => window.scrollY <= 4 && !root.classList.contains('menu-open') });
+    /* 2 A PINNED SCENE HOLDS A FULL, SEALED SCREEN (5G, the river, the story): nothing of the next section shows and a peek would
+       show nothing either. So when a visitor sits still on one, a small light says the page goes on; a tap on it takes them there. */
+    if (eased) {
+      const pins = $$('.pin-sticky');
+      const cue = d.createElement('button'); cue.type = 'button'; cue.className = 'af-more'; cue.tabIndex = -1;
+      cue.setAttribute('aria-label', 'Scroll down, the page continues'); cue.innerHTML = '<i aria-hidden="true"></i><span>Scroll</span>';
+      d.body.appendChild(cue);
+      let shown = null;
+      const pinned = () => { const vh = window.innerHeight; for (let i = 0; i < pins.length; i++) { const r = pins[i].getBoundingClientRect(); if (r.top <= 2 && r.bottom > vh + 60) return pins[i]; } return null; };
+      const show = w => { if (w === shown) return; shown = w; cue.classList.toggle('on', !!w); };
+      setInterval(() => { if (d.hidden) return; show(AF.sinceInput() > 3500 && !$('.afd-layer') && !root.classList.contains('menu-open') && !sheetOpen() ? pinned() : null); }, 500);
+      AF.onScroll(() => show(null));
+      AF.onInput(e => { if (!e || !cue.contains(e.target)) show(null); });
+      cue.addEventListener('click', () => {
+        const w = shown || pinned(); show(null); if (!w) return;
+        window.scrollTo({ top: Math.round(w.getBoundingClientRect().bottom + window.scrollY - 76), behavior: 'smooth' });
+      });
+    }
+    /* 3 SLIDERS: the fingertip takes the real thumb for a walk (there, then back to where it stood) */
+    const slide = (range, host, to, o) => {
+      if (!range || !host) return;
+      const min = +range.min, max = +range.max, step = +range.step || 1, TH = 30;
+      const set = v => { v = Math.round(v / step) * step; if (+range.value !== v) { range.value = v; range.dispatchEvent(new Event('input', { bubbles: true })); } };
+      const cancel = onArrive(range, 0.6, () => {
+        const from = +range.value;
+        AF.demo(range, Object.assign({ host: host, touch: host, hint: 'drag', loops: 2, travel: 1350,
+          path: driven(host, k => {
+            const hr = host.getBoundingClientRect(), r = range.getBoundingClientRect(), f = (from + (to - from) * k - min) / (max - min);
+            return { x: r.left - hr.left + TH / 2 + (r.width - TH) * f, y: r.top - hr.top + r.height / 2 };
+          }, k => set(from + (to - from) * k), natural => { if (natural) set(from); }) }, NOW, o));
+      });
+      host.addEventListener('input', e => { if (e.isTrusted) cancel(); });
+      host.addEventListener('click', e => { if (e.isTrusted) cancel(); });
+    };
+    slide($('#mixRange'), $('.mix-control'), 4, { id: 'mix', label: 'Slide to choose', labelAt: [.5, -.2] });
+    slide($('#rxRange'), $('#rxCalls'), 120, { id: 'rx' });
+    /* 4 THE DEVICE CARDS (a sideways row on phones): the fingertip swipes the row to the next card and back */
+    const row = $('.dev-row');
+    if (row && row.scrollWidth > row.clientWidth + 24) {
+      const far = () => Math.min(130, row.scrollWidth - row.clientWidth), box = row.parentNode;   // the fingertip lives on the row's parent: it must not ride away with the cards
+      const cancel = onArrive(row, 0.5, () => {
+        if (row.scrollLeft > 4) return;
+        row.style.scrollSnapType = 'none';
+        const b0 = box.getBoundingClientRect(), r0 = row.getBoundingClientRect();
+        AF.demo(row, Object.assign({ id: 'devrow', host: box, touch: row, hint: 'drag', loops: 2, travel: 1250, label: 'Swipe', labelAt: [.5, (r0.top - b0.top + r0.height * .43 + 34) / b0.height],
+          path: driven(row, k => { const r = row.getBoundingClientRect(), b = box.getBoundingClientRect(); return { x: r.left - b.left + r.width * (.8 - .5 * k), y: r.top - b.top + r.height * .43 }; },
+            k => { row.scrollLeft = far() * k; }, () => { row.style.scrollSnapType = ''; }) }, NOW));
+      });
+      row.addEventListener('scroll', () => { if (row.style.scrollSnapType !== 'none' && row.scrollLeft > 4) cancel(); }, { passive: true });
+    }
+    /* 5 TAPS: the things that act on a tap but look like pictures */
+    const taps = (els, share, o, also) => { if (els.length) onArrive(o.watch || els[0], share, () => { AF.tap(els, Object.assign({}, NOW, o)); if (also) also(); }); };
+    const tip = $('.out-tip');
+    taps($$('.out-a'), 0.6, { id: 'outlets', max: 8, gap: 120, at: [.865, .5] }, () => { if (tip) setTimeout(() => tip.classList.add('af-on'), 150); });   // the tip line pulses once, with the wave
+    taps($$('.afm-codes .code-card'), 0.6, { id: 'afmcodes', at: [.82, .5], label: 'Tap to dial', labelAt: [1.02, -.2] });
+    taps($$('.mix-how a.code'), 0.6, { id: 'mixcode', ghost: false });
+    taps($$('.n87-field'), 0.6, { id: 'n87', ghost: false });
+    taps($$('.help-big'), 0.6, { id: 'help111', at: [.16, .5], label: 'Tap to call', labelAt: [.5, 1.08] });
+    if (eased) taps($$('#story .st-labs b'), 0.6, { id: 'styears', ghost: false, gap: 110, watch: $('#story .st-labs') });
   }
 
   /* ---------------- 09 outlets: the river of light (pinned, travels west to east) ---------------- */
@@ -971,6 +1157,8 @@
       if (i < 3) val.textContent = T[i][0];
       price.textContent = T[i][1];
       arcs.forEach(a => { a.style.strokeDashoffset = (100 - 100 * T[i][2]).toFixed(1); });
+      const kn = $('.gauge-knob', sec), ka = (135 + 270 * T[i][2]) * Math.PI / 180;
+      if (kn) kn.setAttribute('transform', 'translate(' + (120 + 104 * Math.cos(ka)).toFixed(1) + ' ' + (120 + 104 * Math.sin(ka)).toFixed(1) + ')');
     }));
   }
 
