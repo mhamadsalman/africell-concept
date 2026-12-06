@@ -124,7 +124,9 @@
   /* ---------- the dot map ---------- */
   var U = {
     uTime: { value: 0 }, uReveal: { value: -12 }, uPR: { value: PR }, uSize: { value: mobile ? 3.4 : 3.0 },
-    uSrc: { value: new T.Vector2(0, 0) }, uFar: { value: 24 }, uNear: { value: 8 }
+    uSrc: { value: new T.Vector2(0, 0) }, uFar: { value: 24 }, uNear: { value: 8 },
+    // COVERAGE BLOOMS WHERE YOU ARE (1206v, steal: ms-3d-future-flora): six bursts (x, z, start, strength) + the live finger/cursor
+    uB: { value: [0, 1, 2, 3, 4, 5].map(function () { return new T.Vector4(0, 0, -99, 0); }) }, uP: { value: new T.Vector3(0, 0, 0) }, uBA: { value: 0 }
   };
   (function dots() {
     var step = mobile ? 0.1 : 0.082, pos = [], aIn = [], aRiv = [], aRnd = [], aFade = [];
@@ -151,7 +153,7 @@
       uniforms: U, transparent: true, depthWrite: false,
       vertexShader: [
         'attribute float aIn; attribute float aRiv; attribute float aRnd; attribute float aFade;',
-        'uniform float uTime,uReveal,uPR,uSize,uFar,uNear; uniform vec2 uSrc;',
+        'uniform float uTime,uReveal,uPR,uSize,uFar,uNear; uniform vec2 uSrc; uniform vec4 uB[6]; uniform vec3 uP; uniform float uBA;',
         'varying vec3 vCol; varying float vA;',
         'void main(){',
         ' vec3 p=position;',
@@ -160,20 +162,28 @@
         ' float w=0.;',
         ' for(int i=0;i<3;i++){float r=mod(uTime*1.25+float(i)*3.4,10.2);w+=exp(-pow(dd-r,2.)*5.)*(1.-r/10.2);}',
         ' w*=rv;',
+        ' float b=0.;',
+        ' if(uBA>.5){',
+        ' for(int i=0;i<6;i++){vec4 q=uB[i]; float ag=uTime-q.z; if(ag<0.||ag>7.) continue; float dq=distance(p.xz,q.xy);',
+        '  b+=smoothstep(0.,.2,ag)*exp(-ag*.55)*q.w*(exp(-dq*dq*1.5)+.9*exp(-pow(dq-ag*2.3,2.)*6.)*exp(-ag*.45));}',
+        ' float dp=distance(p.xz,uP.xy); b+=uP.z*exp(-dp*dp*1.1);',
+        ' b=min(b,1.7)*rv;}',
         ' float tw=0.5+0.5*sin(uTime*1.7+aRnd*40.);',
-        ' p.y+=w*.13*(.35+aIn)-(1.-rv)*.9;',
+        ' p.y+=w*.13*(.35+aIn)+b*.5*(.35+aIn)*(.6+.4*aRnd)-(1.-rv)*.9;',
         ' vec4 mv=modelViewMatrix*vec4(p,1.);',
         ' gl_Position=projectionMatrix*mv;',
         ' float base=mix(.62,1.18,aIn)*(1.+aRiv*aIn*.55);',
-        ' gl_PointSize=uSize*base*(1.+w*1.1)*uPR*(10./-mv.z);',
+        ' gl_PointSize=uSize*base*(1.+w*1.1+b*1.7)*uPR*(10./-mv.z);',
         ' vec3 cOut=vec3(.80,.67,.84);',
         ' vec3 cIn=mix(vec3(.565,.173,.557),vec3(.627,.09,.459),aRnd);',
         ' vec3 c=mix(cOut,cIn,aIn);',
         ' c=mix(c,vec3(.953,.506,.188),aRiv*aIn*.85);',
         ' c=mix(c,vec3(.98,.55,.25),clamp(w*.9,0.,1.)*aIn);',
         ' c=mix(c,vec3(.75,.3,.72),clamp(w*.8,0.,1.)*(1.-aIn));',
+        ' c=mix(c,vec3(.95,.2,.62),clamp(b*.9,0.,1.));',
+        ' c=mix(c,vec3(.99,.6,.24),clamp((b-.75)*1.2,0.,1.)*aIn);',
         ' float fog=smoothstep(uFar,uNear,-mv.z);',
-        ' vCol=c; vA=rv*aFade*mix(.42,1.,aIn)*(.78+.22*tw)*(.7+.6*w)*fog;',
+        ' vCol=c; vA=rv*aFade*mix(.42,1.,aIn)*(.78+.22*tw)*(.7+.6*w+.8*b)*fog;',
         '}'].join('\n'),
       fragmentShader: [
         'varying vec3 vCol; varying float vA;',
@@ -391,6 +401,42 @@
     tx = Math.max(-1, Math.min(1, e.gamma / 28)); ty = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 30));
   }, { passive: true });
 
+  /* ---------- COVERAGE BLOOMS WHERE YOU ARE: the finger (or cursor) on the map lights the network under it ---------- */
+  var bI = 0, bRay = new T.Raycaster(), bNdc = new T.Vector2(), bInv = new T.Matrix4(), bO = new T.Vector3(), bD = new T.Vector3();
+  var pX = 0, pZ = 0, pTX = 0, pTZ = 0, pA = 0, pTA = 0, pIn = 0, demo = 0, idleAt = 0, cRect = null;
+  function bloom(x, z, s, delay) { U.uB.value[bI++ % 6].set(x, z, U.uTime.value + (delay || 0), s); }
+  function hit(cx, cy) {
+    var r = cRect || canvas.getBoundingClientRect(); if (!r.width) return null;
+    bNdc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); bRay.setFromCamera(bNdc, camera);
+    bInv.copy(mapG.matrixWorld).invert(); bO.copy(bRay.ray.origin).applyMatrix4(bInv); bD.copy(bRay.ray.direction).transformDirection(bInv);
+    if (Math.abs(bD.y) < 1e-4) return null; var t = -bO.y / bD.y; if (t <= 0) return null;
+    var x = bO.x + bD.x * t, z = bO.z + bD.z * t; return (Math.abs(x) < 12 && Math.abs(z) < 9) ? [x, z] : null;
+  }
+  function feel(cx, cy, burst) {
+    if (sp > 0.45) return; var h = hit(cx, cy); if (!h) return;
+    pTX = h[0]; pTZ = h[1]; pTA = 0.85; pIn = performance.now(); idleAt = pIn + 9000; root.classList.add('hx-felt');
+    if (burst) { bloom(h[0], h[1], 1); try { window.AfSound && AfSound.fx('tick'); } catch (e) { /* */ } }
+  }
+  var mLast = 0;
+  window.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; var n = performance.now(); if (n - mLast < 40) return; mLast = n; feel(e.clientX, e.clientY, false); }, { passive: true });
+  window.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'touch') feel(e.clientX, e.clientY, true); }, { passive: true });
+  // a TAP blooms (a swipe is a scroll: no bloom work while the page moves)
+  var tX = 0, tY = 0, tMv = 0;
+  hero.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (!t) return; tX = t.clientX; tY = t.clientY; tMv = 0; }, { passive: true });
+  hero.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (t && Math.abs(t.clientX - tX) + Math.abs(t.clientY - tY) > 12) tMv = 1; }, { passive: true });
+  hero.addEventListener('touchend', function () { if (!tMv) { cRect = canvas.getBoundingClientRect(); feel(tX, tY, true); cRect = null; } }, { passive: true });
+  function bloomTick(now, dt, it) {
+    // the map demos itself (law 45): the network blooms Banjul, then Farafenni, then Basse; later a town now and then
+    if (!demo && it > 2.3) { demo = 1; idleAt = now + 8000; var A = P(-16.578, 13.454), B = P(-15.60, 13.57), C = P(-14.22, 13.31);
+      bloom(A[0], A[1], 1.1, 0); bloom(B[0], B[1], 0.95, 0.75); bloom(C[0], C[1], 0.95, 1.5); }
+    if (demo && now > idleAt && sp < 0.2) { var tw = TOWNS[(Math.random() * TOWNS.length) | 0], q = P(tw[1], tw[2]); bloom(q[0], q[1], 0.8); idleAt = now + 6500; }
+    if (now - pIn > (touch ? 350 : 1200)) pTA = 0;
+    var k = 1 - Math.exp(-dt / 0.08); pX += (pTX - pX) * k; pZ += (pTZ - pZ) * k; pA += (pTA - pA) * (1 - Math.exp(-dt / 0.25));
+    U.uP.value.set(pX, pZ, pA);
+    var on = pA > 0.01 || pTA > 0; for (var i = 0; i < 6 && !on; i++) { var ag = U.uTime.value - U.uB.value[i].z; if (ag > -3 && ag < 7) on = true; }
+    U.uBA.value = on ? 1 : 0;
+  }
+
   /* ---------- the intro: arcs draw on, the country lights up west to east ---------- */
   var t0 = performance.now() + Math.max(0, (window.__hxHold || 0) - performance.now()), skip = POSTER || root.classList.contains('intro-done');
   /* the brand intro (intro.js) is up: the entrance waits behind it and starts the moment it begins to leave ('su:enter') */
@@ -431,6 +477,7 @@
   d.addEventListener('visibilitychange', function () { if (!d.hidden) start(); });
   var tmpV = new T.Vector3(), tmpM = new T.Matrix4();
 
+  var sp = 0;
   function frame(now) {
     running = false;
     if (!visible || d.hidden) return;
@@ -444,7 +491,7 @@
     U.uTime.value = clock;
 
     // scroll progress through the hero (0 at top, 1 when it has left)
-    var sp;
+    sp = 0;
     if (touch) {
       // a phone reports its scroll position late (about 10 times a second while it glides after a flick): AfScroll carries the
       // position forward between two reports, and the dive follows it through a short ease - never the raw, stepping number
@@ -486,6 +533,7 @@
 
     // camera: a slow settle-in, parallax, and a dive on scroll
     var settle = 1 - ease(it / 2.6);
+    bloomTick(now, dt, it);
     camera.position.set(L.camPos[0] + mx * 0.45, L.camPos[1] + settle * 1.6 - my * 0.25 - sp * 1.6, L.camPos[2] + settle * 2.2 - sp * 3.2);
     camera.lookAt(L.look[0], L.look[1] + sp * 0.4, L.look[2]);
     U.uSrc.value.set(0, 0);

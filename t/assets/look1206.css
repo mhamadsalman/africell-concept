@@ -153,3 +153,23 @@ html:not(.js) .sm-in::before,html.rm .sm-in::before,html.stall .sm-in::before{op
 .af-more.on i::after{animation:afMore 1.7s cubic-bezier(.5,0,.3,1) infinite}
 @keyframes afMore{0%{transform:translateY(-3px);opacity:0}22%{opacity:1}78%{opacity:1}100%{transform:translateY(15px);opacity:0}}
 @media (min-width:960px){.af-more{display:none}}
+
+/* ===== 1206v: COVERAGE BLOOMS (hero) + AMIE IN THE NETWORK (help) ===== */
+.hx-hint{display:flex;align-items:center;gap:.55em;margin:.55rem 0 0;font-size:.82rem;letter-spacing:.01em;color:#8e2a86;opacity:.92}
+.hx-hint i{width:9px;height:9px;border-radius:50%;background:#e0218a;box-shadow:0 0 0 0 rgba(224,33,138,.55);animation:hhPulse 1.8s ease-out infinite;flex:none}
+.hx-hint .hh-m{display:none}
+@media (hover:hover) and (pointer:fine){.hx-hint .hh-t{display:none}.hx-hint .hh-m{display:inline}}
+html.hx-felt .hx-hint i{animation:none;background:#f3812f}
+@keyframes hhPulse{0%{box-shadow:0 0 0 0 rgba(224,33,138,.55)}100%{box-shadow:0 0 0 12px rgba(224,33,138,0)}}
+.amie-wrap.ad-on{min-height:min(660px,150vw)}
+.amie-wrap .ad-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:pan-y;transition:opacity .45s ease;cursor:pointer}
+.amie-wrap.ad-on .phone{opacity:0;transform:scale(.82);transition:opacity .55s ease .1s,transform .8s cubic-bezier(.2,.9,.25,1) .05s}
+.amie-wrap.ad-on.ad-done .phone{opacity:1;transform:none}
+.amie-wrap.ad-done .ad-canvas{opacity:0;pointer-events:none}
+.amie-wrap .ad-cap{position:absolute;left:0;right:0;bottom:6px;z-index:3;margin:0;text-align:center;font-size:.8rem;color:#6d2a6a;transition:opacity .4s}
+.amie-wrap .ad-cap b{color:#c2187f}
+.amie-wrap.ad-done .ad-cap{opacity:0}
+.amie-wrap .ad-replay{position:absolute;left:50%;bottom:-6px;z-index:3;transform:translateX(-50%);opacity:0;pointer-events:none;border:1px solid rgba(144,44,142,.35);background:#fff;color:#902c8e;border-radius:999px;padding:.45em 1em;font:600 .78rem/1 inherit;transition:opacity .4s .6s;white-space:nowrap}
+.amie-wrap.ad-done .ad-replay{opacity:1;pointer-events:auto}
+.amie-wrap.ad-done .illus-tag{opacity:1}
+.amie-wrap.ad-on:not(.ad-done) .illus-tag{opacity:0}

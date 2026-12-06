@@ -546,7 +546,7 @@
     };
     const render = p => { if (fill) fill.style.transform = 'scaleX(' + p.toFixed(4) + ')'; set(Math.min(4, Math.floor(p * 5 * 0.999 + 0.0001))); };
     // touch: the five chapters tour themselves on a clock (1.25 s each) and rest on Today; a year on the rail jumps to it
-    const pl = playScene(pin, () => Math.round(window.innerHeight * 1.7), render, { hold: 0.8, dur: 6.25, back: 0.9, enter: 0.12, leave: 0.5 });
+    const pl = playScene(pin, () => Math.round(window.innerHeight * 1.7), render, { hold: 0.3, dur: 6.25, back: 0.9, enter: 0.12, leave: 0.5 });
     if (pl.go) { sec.classList.add('st-play'); labs.forEach((b, k) => b.addEventListener('click', () => pl.go((k + 0.5) / 5, 0.5))); }
   }
 
@@ -915,7 +915,7 @@
       setTier(tierAt(p));
     };
     // touch: the gauge climbs the four speeds on a clock and rests on the last; a tap on a tier sends the clock there (no scrolling)
-    const pl = playScene(sec, () => Math.round(window.innerHeight * 2.6), render, { hold: 0.9, dur: 2.7, back: 0.9, enter: 0.12, leave: 0.5 });
+    const pl = playScene(sec, () => Math.round(window.innerHeight * 2.6), render, { hold: 0.3, dur: 2.7, back: 0.9, enter: 0.12, leave: 0.5 });
     const st = pl.st;
     // tapping a tier jumps the scene to it
     $$('button[data-tier]', sec).forEach(b => b.addEventListener('click', () => {
@@ -1108,7 +1108,7 @@
     };
     measure();
     // touch: the light travels the whole river on a clock, coast to Basse, and rests there with all 26 outlets lit
-    playScene($('.river-pin', sec), () => { measure(); return Math.round((D.x1 - D.x0) * scale * 0.62); }, render, { hold: 0.9, dur: 7, back: 1.1, enter: 0.12, leave: 0.5 }, measure);
+    playScene($('.river-pin', sec), () => { measure(); return Math.round((D.x1 - D.x0) * scale * 0.62); }, render, { hold: 0.3, dur: 7, back: 1.1, enter: 0.12, leave: 0.5 }, measure);
     render(0);
   }
 
