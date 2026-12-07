@@ -1273,8 +1273,8 @@ html:not(.js) .river-prog{display:none}
 @media (max-width:759px){.esim-visual.es-live{aspect-ratio:4/5}.esim-face{width:30%;left:10px;bottom:10px}}
 .es-ring{position:absolute;left:50%;top:50%;width:118%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
   background:conic-gradient(from 0deg,rgba(255,255,255,0),rgba(255,214,243,.55),rgba(243,129,48,.5),rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,196,241,.45),rgba(255,255,255,0));
-  -webkit-mask:radial-gradient(closest-side,transparent 64%,#000 66%,#000 70%,transparent 74%);mask:radial-gradient(closest-side,transparent 64%,#000 66%,#000 70%,transparent 74%);
-  filter:blur(6px);opacity:.85;animation:esSpin 16s linear infinite}
+  -webkit-mask:radial-gradient(closest-side,transparent 61%,#000 66%,#000 70%,transparent 77%);mask:radial-gradient(closest-side,transparent 61%,#000 66%,#000 70%,transparent 77%);
+  opacity:.85;animation:esSpin 16s linear infinite}
 @keyframes esSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .es-phone{position:absolute;top:50%;right:9%;height:80%;aspect-ratio:300/620;transform:translateY(-50%);border-radius:30px;padding:7px;z-index:2;
   background:linear-gradient(145deg,#3a3042 0%,#120d17 38%,#0a070d 70%,#2a2131 100%);box-shadow:0 0 0 1px rgba(255,255,255,.2),0 40px 80px -30px rgba(40,0,40,.8),0 0 60px -10px rgba(255,170,230,.55)}
@@ -1635,3 +1635,28 @@ html:not(.js) .river-prog{display:none}
 @keyframes fdGather{0%{opacity:0;transform:scale(.45)}55%{opacity:1;transform:scale(1.12)}100%{opacity:.9;transform:scale(1)}}
 @media (hover:none),(max-width:959px){.fd-opt{background-color:transparent}}
 @media (prefers-reduced-motion:reduce){.mix-aura i,.fd-aura i,.fd-res::before,.fd-res::after{animation:none!important}.mix-thumb,.mix-aura .a2w{transition:none}}
+/* 1207b: the scene moves on by itself - the pill that says so */
+.auto-pill{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:9px;height:38px;padding:0 16px 0 12px;border-radius:999px;background:rgba(20,6,26,.78);border:1px solid rgba(242,107,196,.35);color:#fff;font:600 13.5px/1 var(--sans);letter-spacing:.01em;pointer-events:none;opacity:0;transform:translate(-50%,12px);transition:opacity .35s,transform .35s}
+.auto-pill.on{opacity:1;transform:translate(-50%,0)}
+.auto-pill i{width:8px;height:8px;border-radius:50%;background:#F26BC4;box-shadow:0 0 0 0 rgba(242,107,196,.6);animation:apPulse 1.2s ease-out infinite}
+@keyframes apPulse{to{box-shadow:0 0 0 10px rgba(242,107,196,0)}}
+/* 1207b THE PEAK: the biggest bundle lands as its own moment - a ring of light bursts from the number, the number glows in the
+   brand gradient, the aura swells once and a "Biggest bundle" tag rises. One shot, transform/opacity only. */
+.mix-pane::before{content:"";position:absolute;left:24%;top:30%;width:60%;aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:0;z-index:0;
+  border:2px solid rgba(242,107,196,.7);box-shadow:0 0 40px 6px rgba(242,107,196,.35),inset 0 0 30px rgba(246,128,40,.3);transform:translate(-50%,-50%) scale(.2)}
+.mix-stage.peak .mix-pane::before{animation:mixRing 1.1s cubic-bezier(.16,1,.3,1) both}
+@keyframes mixRing{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}}
+.mix-stage.is-max .mix-data{background:linear-gradient(120deg,#A01775 0%,#E046B4 45%,#F38130 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mix-stage.peak .mix-data{animation:mixPop .8s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes mixPop{0%{transform:scale(.86)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+.mix-stage.peak .mix-aura{animation:mixSwell 1.4s ease-out both}
+@keyframes mixSwell{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+.mix-price{position:relative}
+.mix-price::before{content:"Biggest bundle";position:absolute;right:0;bottom:calc(100% + 8px);white-space:nowrap;padding:5px 10px;border-radius:999px;
+  background:linear-gradient(135deg,#E046B4,#A01775);color:#fff;font:700 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;opacity:0;transform:translateY(8px) scale(.9);transition:opacity .4s,transform .5s cubic-bezier(.34,1.56,.64,1)}
+.mix-stage.is-max .mix-price::before{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.mix-stage.peak .mix-pane::before,.mix-stage.peak .mix-data,.mix-stage.peak .mix-aura{animation:none}}
+/* 1207b: the Amie card has no photo (her portrait is the dots above); the new number is the big line */
+.amie.amie-nopic{grid-template-columns:1fr}
+.amie-nopic .amie-num{font:700 clamp(26px,7.4vw,34px)/1.1 var(--sans);letter-spacing:.01em;color:var(--purple);font-variant-numeric:tabular-nums}
+.amie-nopic .amie-n{font:600 15px/1.2 var(--sans);color:var(--ink)}

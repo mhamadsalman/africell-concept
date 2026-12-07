@@ -17,6 +17,7 @@
     bus: { amb: 0, music: 0, ui: 0, accent: 0 },             // dB per bus (amb and music are empty: no bed, no music)
     sound: {                                                 // dB per sound, on top of its bus
       hello: -3, whoosh: 9, chime: -5, land: 0, msg: -4, sent: -3, done: -5, swell: 2,     // accent bus: the moments
+      peak: -2, step: 2,                                                              // 1207b: the bundle climb + its peak
       tap: 3, tick: 9, typing: 3                                                      // ui bus: the small touches
     }
   };
@@ -67,6 +68,16 @@
                 v: [bell(0, 1046.5, 0.24, 2, -0.2), bell(0.12, 1318.5, 0.24, 2.2, 0), bell(0.24, 1568, 0.26, 2.8, 0.2)] },
       swell:  { bus: 'accent', db: L.swell, ring: 3.5,
                 v: [air(0, 2.6, 'bandpass', 180, 1200, 0.9, 0.16, 2.2, 0), bell(1.6, 784, 0.16, 3.5, -0.3), bell(1.9, 1174.7, 0.12, 3.5, 0.3)] },
+      /* 1207b THE CLIMB (as QCell's plan switch): one rising tone per bundle step, pitched by the step (D5 F#5 A5 B5), and THE PEAK
+         when the biggest bundle lands: a rising chord + a sparkle tail. All in the phone-speaker band, sines only. */
+      step0: { bus: 'accent', db: L.step, ring: 0.4, v: [tone(0, 470, 587.3, 0.08, 0.006, 0.16, 0.2, 0), tone(0.012, 880, 1174.7, 0.035, 0.005, 0.05, 0.13, 0)] },
+      step1: { bus: 'accent', db: L.step, ring: 0.4, v: [tone(0, 585, 740, 0.08, 0.006, 0.16, 0.21, 0), tone(0.012, 1110, 1480, 0.035, 0.005, 0.05, 0.13, 0)] },
+      step2: { bus: 'accent', db: L.step, ring: 0.4, v: [tone(0, 695, 880, 0.08, 0.006, 0.16, 0.22, 0), tone(0.012, 1320, 1760, 0.035, 0.005, 0.05, 0.13, 0)] },
+      step3: { bus: 'accent', db: L.step, ring: 0.4, v: [tone(0, 780, 987.8, 0.08, 0.006, 0.16, 0.23, 0), tone(0.012, 1480, 1975.5, 0.035, 0.005, 0.05, 0.13, 0)] },
+      peak:  { bus: 'accent', db: L.peak, ring: 2.8,
+               v: [air(0, 0.5, 'bandpass', 500, 2600, 1.2, 0.12, 0.28, 0), tone(0, 880, 1174.7, 0.12, 0.006, 0.2, 0.5, -0.1),
+                   bell(0.12, 1174.7, 0.24, 1.8, -0.2), bell(0.2, 1480, 0.22, 2, 0.2), bell(0.28, 1760, 0.2, 2.4, 0),
+                   bell(0.42, 2349.3, 0.09, 1.4, -0.3), bell(0.5, 2960, 0.07, 1.2, 0.3), bell(0.58, 3520, 0.05, 1, 0)] },
       /* ---- the small touches (ui bus: rate-limited, a hair of variation per play) ---- */
       tap:    { bus: 'ui', db: L.tap,
                 v: [tone(0, 920, 620, 0.06, 0.002, 0.32, 0.09, 0), air(0, 0.018, 'highpass', 4200, 4200, 0.7, 0.06, 0.001, 0)] },

@@ -460,8 +460,9 @@
   /* ---------- scroll: the position is taken once per scroll event; a touch frame never reads layout ---------- */
   var inner = hero.querySelector('.hx-inner'), stage = hero.querySelector('.hx-stage');
   var scrollY0 = window.scrollY || 0, spS = -1, spW = -1;
+  var HT = window.AFHeat, lastAct = performance.now(), amb = false;   // HEAT (1207): the idle hero draws at 30 fps on phones
   window.addEventListener('scroll', function () {
-    scrollY0 = window.scrollY || 0;
+    scrollY0 = window.scrollY || 0; lastAct = performance.now();
     if (!skip && !waiting && scrollY0 > 12) finishIntro();
   }, { passive: true });
   // the hero's scroll exit on touch: the text lifts and fades, the stage fades in the last stretch - the same numbers as the
@@ -482,6 +483,9 @@
     new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) { spS = -1; start(); } }, { rootMargin: '80px' }).observe(hero);
   }
   d.addEventListener('visibilitychange', function () { if (!d.hidden) start(); });
+  ['touchstart', 'touchmove', 'pointermove'].forEach(function (ev) { hero.addEventListener(ev, function () { lastAct = performance.now(); }, { passive: true }); });
+  // THERMAL GUARD (afscroll.js AFHeat): frames late for 2 s = one step down in pixels, never back up in this visit
+  window.addEventListener('afheat', function () { var pr = renderer.getPixelRatio(); if (pr > 1) { renderer.setPixelRatio(Math.max(1, Math.round(pr * 80) / 100)); layout(); } });
   var tmpV = new T.Vector3(), tmpM = new T.Matrix4();
 
   var sp = 0;
@@ -489,6 +493,7 @@
     running = false;
     if (!visible || d.hidden) return;
     if (waiting && firstDone && warm++ > 3) return;   // behind the brand intro: the scene is built and warm, then rests until 'su:enter'
+    if (HT && firstDone) HT.tick(now - last, amb ? 1000 / HT.cap : 16.7);
     var dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
     if (frames < 90) { frames++; if (dt > 0.034) slow++; if (frames === 90 && slow > 45 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); layout(); } }
     if (!skip && (root.classList.contains('stall') || /#still/.test(location.hash))) skip = true;   // frame-starved: show the finished scene
@@ -524,7 +529,7 @@
       }
       if (!SDA) exitStyles(sp);
     } else {
-      var hr = hero.getBoundingClientRect(); sp = Math.max(0, Math.min(1, -hr.top / Math.max(1, hr.height)));
+      sp = Math.max(0, Math.min(1, (scrollY0 - heroTop) / heroH));   // cached on layout + scroll: no layout read in a frame
       hero.style.setProperty('--hx-p', sp.toFixed(4));
     }
 
@@ -597,8 +602,10 @@
     if (POSTER && clock > 1.2 && !window.__poster) { window.__poster = canvas.toDataURL('image/png'); }
     if (!firstDone) { firstDone = true; root.classList.add('hx-live'); root.classList.remove('hx-static'); window.__hx = true;
       window.__hxStat = function () { return { gl: canvas.width + 'x' + canvas.height, pr: +renderer.getPixelRatio().toFixed(2), aa: AA ? 1 : 0, sda: SDA ? 1 : 0, touch: touch ? 1 : 0 }; }; }
-    start();
+    // nothing but the ambient float left (intro over, no scroll, no finger, no exit clock): every 2nd vsync on phones
+    amb = !!(HT && HT.cap) && skip && !waiting && !twOn && pTA === 0 && now - lastAct > 450;
+    start(amb);
   }
-  function start() { if (!running && visible && !d.hidden) { running = true; requestAnimationFrame(frame); } }
+  function start(ambient) { if (!running && visible && !d.hidden) { running = true; if (ambient && HT) HT.next(frame, true); else requestAnimationFrame(frame); } }
   start();
 })();

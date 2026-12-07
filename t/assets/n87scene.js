@@ -14,9 +14,15 @@
   var fx = function (n) { try { if (w.AfSound && w.AfSound.on) w.AfSound.fx(n); } catch (e) { /* */ } };
   var PLAY = !!(w.AfScroll && w.AfScroll.touch) && !/[?&]play=0/.test(location.search), pOn = false, pC = 0, pT = 0;
   var mx = 0, my = 0, tx = 0, ty = 0, lit = false, whooshed = false, queued = false, live = true, first = true;
+  // HEAT (1207): the scene's page position is measured on resize / layout change / entry, never inside a frame
+  var docTop = 0, vhC = w.innerHeight || 800;
+  function measure() { docTop = el.getBoundingClientRect().top + (w.scrollY || 0); vhC = w.innerHeight || 800; }
+  measure();
+  if ('ResizeObserver' in w) new ResizeObserver(function () { measure(); }).observe(d.body || d.documentElement);
+  w.addEventListener('load', measure);
   function frame(now) {
     queued = false;
-    var r = el.getBoundingClientRect(), vh = w.innerHeight || 800;
+    var r = { top: docTop - (w.scrollY || 0) }, vh = vhC;
     // a phone reports its scroll position late while it glides: AfScroll says how far the page really is past it
     var p = clamp((vh - (r.top - (w.AfScroll ? w.AfScroll.ahead(now || performance.now()) : 0))) / (vh * 0.86));
     // NO HALF STATES (1206t): on touch the scroll only decides WHEN (hysteresis on how far the scene is in sight); a clock plays
@@ -45,11 +51,11 @@
   }
   function kick() { if (!queued) { queued = true; w.requestAnimationFrame(frame); } }
   if ('IntersectionObserver' in w) {
-    new IntersectionObserver(function (es) { live = es[0].isIntersecting; if (live) kick(); }, { rootMargin: '120px 0px' }).observe(el);
+    new IntersectionObserver(function (es) { live = es[0].isIntersecting; if (live) { measure(); kick(); } }, { rootMargin: '120px 0px' }).observe(el);
   }
   w.addEventListener('scroll', function () { if (live) kick(); }, { passive: true });
   if (w.AfScroll) w.AfScroll.on(function () { if (live) kick(); });   // a frame on every frame the page moves
-  w.addEventListener('resize', kick, { passive: true });
+  w.addEventListener('resize', function () { measure(); kick(); }, { passive: true });
   if (w.matchMedia && w.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     el.addEventListener('pointermove', function (e) {
       var r = el.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - 0.5; my = (e.clientY - r.top) / r.height - 0.5; kick();

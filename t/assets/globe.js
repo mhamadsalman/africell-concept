@@ -54,7 +54,7 @@ window.AF_LAND="-548,-706,-548,-678,-532,-720,-532,-693,-516,-733,-516,-707,-516
   };
   const resize = () => {
     const n = layout(); if (!n) return;
-    L = n; DPR = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
+    L = n; DPR = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2, (window.AFQ && window.AFQ.dpr) || 2);
     const st = cv.style; st.left = n.bx + 'px'; st.top = n.by + 'px'; st.width = n.bw + 'px'; st.height = n.bh + 'px';
     cv.width = Math.round(n.bw * DPR); cv.height = Math.round(n.bh * DPR);
   };
@@ -171,12 +171,17 @@ window.AF_LAND="-548,-706,-548,-678,-532,-720,-532,-693,-516,-733,-516,-707,-516
     // a soft chime when an arc lands (two per 6 s, only with sound on)
     if (landing >= 0) { const id = Math.floor((T + 1000) / 6) * 10 + landing; if (id !== lastLand) { lastLand = id; if (seen && window.AfSound) window.AfSound.fx('land'); } }
   }
+  // HEAT (1207): an ambient loop - 30 fps on phones (AFHeat in afscroll.js), late frames feed the thermal guard
+  const HT = window.AFHeat; let lastF = 0;
   const frame = now => {
-    raf = 0; if (!run) return;
+    raf = 0; if (!run || document.hidden) { lastF = 0; return; }
     if (t0 < 0) t0 = now;
+    if (HT && lastF) HT.tick(now - lastF, HT.cap ? 1000 / HT.cap : 16.7); lastF = now;
     draw(((now - t0) / 1000) % LOOP);
-    raf = requestAnimationFrame(frame);
+    raf = HT ? HT.next(frame, true) : requestAnimationFrame(frame);
   };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && run && !raf) raf = requestAnimationFrame(frame); });
+  addEventListener('afq', () => { resize(); if (!run) draw(2); });
   const relayout = () => { resize(); if (!run) draw(2); };
   relayout();
   if ('ResizeObserver' in window) new ResizeObserver(relayout).observe(sec); else addEventListener('resize', relayout);
@@ -185,7 +190,7 @@ window.AF_LAND="-548,-706,-548,-678,-532,-720,-532,-693,-516,-733,-516,-707,-516
   if (reduce || !('IntersectionObserver' in window)) return;
   new IntersectionObserver(([en]) => {
     if (en.isIntersecting && !run) { resize(); run = true; if (!raf) raf = requestAnimationFrame(frame); }
-    else if (!en.isIntersecting && run) { run = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
-  }, { rootMargin: '200px 0px' }).observe(bg);
+    else if (!en.isIntersecting && run) { run = false; lastF = 0; }   // the pending frame sees run=false and stops (no frame scheduled after it)
+  }, { rootMargin: '700px 0px' }).observe(bg);
   new IntersectionObserver(([en]) => { seen = en.isIntersecting; }, { threshold: 0.35 }).observe(cv);
 })();

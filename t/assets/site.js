@@ -87,6 +87,25 @@
       raf = 0; const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
       const step = rate * dt; p = Math.abs(target - p) <= step || host.classList.contains('offscr') ? target : p + Math.sign(target - p) * step; render(p);   // far off screen: straight to the rest frame, no work nobody sees
       if (p !== target) raf = requestAnimationFrame(tick);
+      else if (o.auto && target === 1 && on) autoNext();
+    };
+    /* 1207b: THE SCENE MOVES ON BY ITSELF. When the clock rests on its end frame and the visitor has not scrolled for a moment,
+       a pill says "Scrolling on" and the page glides to the next section; any touch or scroll cancels it. */
+    let autoT = 0, autoDone = false, pill = null;
+    const autoCancel = () => { clearTimeout(autoT); autoT = 0; if (pill) pill.classList.remove('on'); };
+    const autoNext = () => {
+      if (autoDone || autoT || reduce) return;
+      if (!pill) { pill = d.createElement('div'); pill.className = 'auto-pill'; pill.innerHTML = '<i></i>Scrolling on'; host.appendChild(pill); }
+      const y0 = window.scrollY;
+      setTimeout(() => { if (autoT) pill.classList.add('on'); }, 500);
+      autoT = setTimeout(() => {
+        autoT = 0; if (Math.abs(window.scrollY - y0) > 40 || !on) { autoCancel(); return; }
+        autoDone = true; pill.classList.remove('on');
+        const base = el.parentNode.classList.contains('pin-sticky') ? el.parentNode : el, nx = base.nextElementSibling || host.nextElementSibling, y = nx ? nx.getBoundingClientRect().top + window.scrollY - (o.autoOff || 0) : window.scrollY + window.innerHeight;
+        if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else window.scrollTo({ top: y, behavior: 'smooth' });
+      }, o.autoWait || 2200);
+      const stop = () => { autoCancel(); ['touchstart', 'wheel'].forEach(t => window.removeEventListener(t, stop)); };
+      ['touchstart', 'wheel'].forEach(t => window.addEventListener(t, stop, { passive: true }));
     };
     const go = (t, r) => {
       target = t; rate = r;
@@ -99,7 +118,9 @@
       if (!on && yy > st.start - vh * o.enter) { on = true; go(1, 1 / o.dur); }
       else if (on && yy < st.start - vh * o.leave) { on = false; go(0, 1 / o.back); }
     };
-    st = pinScene(el, () => Math.round(window.innerHeight * o.hold), () => { check(); render(p); }, before);
+    // 1207b: o.nopin = no sticky hold at all on touch (5G: the old hold felt like the page caught the finger); the clock still plays
+    st = o.nopin ? ScrollTrigger.create({ trigger: el, start: 'top top', end: '+=1', invalidateOnRefresh: true, onRefresh: () => { if (before) before(); check(); render(p); } })
+      : pinScene(el, () => Math.round(window.innerHeight * o.hold), () => { check(); render(p); }, before);
     scrubbers.push(check);
     window.addEventListener('scroll', () => check(), { passive: true });
     el.setAttribute('data-play', '');
@@ -301,7 +322,10 @@
       range.style.setProperty('--pct', (i / 4 * 100) + '%');
       if (i === cur) return;
       if (stageEl) { stageEl.style.setProperty('--i', i); if (cur >= 0 && !reduce) { stageEl.classList.toggle('pk', false); void stageEl.offsetWidth; stageEl.classList.toggle('pk', true); } }
-      if (cur >= 0) sfx('tick'); cur = i;
+      // 1207b THE CLIMB AND THE PEAK: up = a rising tone per step; the biggest bundle = its own moment (burst + chord), as on QCell
+      if (cur >= 0) { if (i === 4 && cur < 4) sfx('peak'); else if (i > cur) sfx('step' + Math.min(3, i)); else sfx('tick'); }
+      if (stageEl) { stageEl.classList.toggle('is-max', i === 4); if (i === 4 && cur >= 0 && cur < 4 && !reduce) { stageEl.classList.remove('peak'); void stageEl.offsetWidth; stageEl.classList.add('peak'); } }
+      cur = i;
       const t = T[i];
       ticks.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', String(k === i)); });
       swapText(eData, t.data); swapText(eSms, t.sms); swapText(ePrice, t.price);
@@ -545,8 +569,8 @@
       void back;
     };
     const render = p => { if (fill) fill.style.transform = 'scaleX(' + p.toFixed(4) + ')'; set(Math.min(4, Math.floor(p * 5 * 0.999 + 0.0001))); };
-    // touch: the five chapters tour themselves on a clock (1.25 s each) and rest on Today; a year on the rail jumps to it
-    const pl = playScene(pin, () => Math.round(window.innerHeight * 1.7), render, { hold: 0.3, dur: 6.25, back: 0.9, enter: 0.12, leave: 0.5 });
+    // touch: the five chapters tour themselves on a clock (3 s each, 1207b: slow enough to read) and rest on Today; a year on the rail jumps to it
+    const pl = playScene(pin, () => Math.round(window.innerHeight * 1.7), render, { hold: 0.3, dur: 15, back: 0.9, enter: 0.12, leave: 0.5 });
     if (pl.go) { sec.classList.add('st-play'); labs.forEach((b, k) => b.addEventListener('click', () => pl.go((k + 0.5) / 5, 0.5))); }
   }
 
@@ -790,6 +814,13 @@
     // colour blocks: the purple bands sweep open from an inset card to full bleed as they come up
     $$('.afm.band, .g5.band').forEach(el => {
       let mist, mistV = '';
+      const findMist = () => { if (mist === undefined) { const h = (el.closest('.pin-sticky') || el.parentNode.classList.contains('pin-spacer') ? (el.closest('.pin-sticky') || el.parentNode) : el).previousElementSibling; mist = h && h.classList.contains('sm-in') ? h : null; } return mist; };
+      /* 1207b: on touch the band arrives with NO clip-path (a clip on a full-bleed band made the first frames hard on a phone);
+         it simply scrolls in, and only the mist over the section above ramps with the scroll - smooth from the first pixel */
+      if (eased) {
+        ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'top 55%', onUpdate(self) { const m0 = findMist(); if (!m0) return; const k = Math.min(1, self.progress * 1.3), m = (k * k).toFixed(2); if (m !== mistV) { mistV = m; m0.style.setProperty('--mist', m); } } });
+        return;
+      }
       gsap.fromTo(el, { clipPath: 'inset(0% 5% 0% 5% round 36px)' }, {
         clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.out',
         // fully open = no clip at all: a clip left on the band makes a phone mask the whole band on every frame
@@ -915,7 +946,7 @@
       setTier(tierAt(p));
     };
     // touch: the gauge climbs the four speeds on a clock and rests on the last; a tap on a tier sends the clock there (no scrolling)
-    const pl = playScene(sec, () => Math.round(window.innerHeight * 2.6), render, { hold: 0.3, dur: 2.7, back: 0.9, enter: 0.12, leave: 0.5 });
+    const pl = playScene(sec, () => Math.round(window.innerHeight * 2.6), render, { nopin: true, hold: 0, dur: 2.7, back: 0.9, enter: 0.55, leave: 0.9 });
     const st = pl.st;
     // tapping a tier jumps the scene to it
     $$('button[data-tier]', sec).forEach(b => b.addEventListener('click', () => {
@@ -1117,7 +1148,7 @@
     };
     measure();
     // touch: the light travels the whole river on a clock, coast to Basse, and rests there with all 26 outlets lit
-    playScene($('.river-pin', sec), () => { measure(); return Math.round((D.x1 - D.x0) * scale * 0.62); }, render, { hold: 0.3, dur: 7, back: 1.1, enter: 0.12, leave: 0.5 }, measure);
+    playScene($('.river-pin', sec), () => { measure(); return Math.round((D.x1 - D.x0) * scale * 0.62); }, render, { hold: 0.3, dur: 7, back: 1.1, enter: 0.12, leave: 0.5, auto: true, autoWait: 2400 }, measure);
     render(0);
   }
 
@@ -1146,7 +1177,7 @@
   function initOffscreen() {
     if (!('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(ents => ents.forEach(en => en.target.classList.toggle('offscr', !en.isIntersecting)), { rootMargin: '320px 0px' });
-    $$('main > section, main > nav, main > div, .ftr').forEach(el => io.observe(el));
+    $$('main > section, main > nav, main > div, .ftr, .hx').forEach(el => io.observe(el));
   }
   /* ?perf=1 : a tiny meter (build, frames per second, worst frame) - loaded only when asked for */
   if (/[?&]perf=1/.test(location.search)) {

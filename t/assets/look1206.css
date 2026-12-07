@@ -173,3 +173,17 @@ html.hx-felt .hx-hint i{animation:none;background:#f3812f}
 .amie-wrap.ad-done .ad-replay{opacity:1;pointer-events:auto}
 .amie-wrap.ad-done .illus-tag{opacity:1}
 .amie-wrap.ad-on:not(.ad-done) .illus-tag{opacity:0}
+
+/* ===== 1207b (phone first): NO USELESS SPACE + the Afrimoney arrival =====
+   numbers / amie / help are no longer followed by a band, so they lose the 190px mist room; the two sections that still sit above
+   a band (bundles -> Afrimoney, devices -> outlets) keep a shorter one under a shorter mist. The Afrimoney globe comes FIRST. */
+@media (max-width:759px){
+  .numbers,.help{padding-bottom:40px}
+  .bundles,.rates,.csr{padding-top:56px}
+  .bundles,.devices{padding-bottom:112px}
+  .sm-in::before{height:124px}
+  .dev-stage{height:200px}
+  .seam-afm canvas{height:150px}
+  .afm{padding-top:24px}
+  .afm .phone-wrap{order:-1;padding-top:168px}
+}
