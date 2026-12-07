@@ -282,11 +282,11 @@
       t = (k && k.at) || t;
       if (S.unlock || (k && k.unlock)) E.rise(t);
       if (S.fn) {                         // a define()d sound: its own function, through the same bus, limiter, mixer slider
-        var rt = (k && k.rate) || 1, dest = G(db((S.db || 0) + ((mix.sound || {})[name] || 0)) * (k && k.gain != null ? k.gain : 1)); dest.connect(bus.mix);
+        var rt = (k && k.rate) || 1, dest = G(db((S.db || 0) + ((mix.sound || {})[name] || 0)) * (k && k.gain != null ? k.gain : 1) * (k && k.db ? db(k.db) : 1)); dest.connect(bus.mix);
         try { S.fn(t, {ctx: ctx, out: dest, rate: rt, rnd: r, noise: nbuf, voice: function (V, at) { voice(V, at == null ? t : at, dest, {rate: rt}); }}, k && k.arg); } catch (e) { /* a broken sound never breaks the page */ }
         return;
       }
-      voice(S.v, t, bus.mix, {rate: (k && k.rate) || 1, gain: db((S.db || 0) + ((mix.sound || {})[name] || 0)) * (k && k.gain != null ? k.gain : 1), pan: k && k.pan});
+      voice(S.v, t, bus.mix, {rate: (k && k.rate) || 1, gain: db((S.db || 0) + ((mix.sound || {})[name] || 0)) * (k && k.gain != null ? k.gain : 1) * (k && k.db ? db(k.db) : 1), pan: k && k.pan});
     };
     E.setMix = function (m) { mix = m; };
     // events and the pulse, scheduled ahead on the audio clock: a cursor that never repeats or skips
@@ -551,7 +551,12 @@
             es.forEach(function (e) {
               if (!e.isIntersecting || !S.on) return;
               var t = performance.now() / 1000; if (t - lastE < (it.gap || 1.6) || v > (it.maxSpeed || 2500)) return;
-              lastE = t; S.play(it.sound);
+              // 1207d SMART ENTER: once = each section only on its first arrival; down = never on the way back up;
+              // max = a few per visit, then silence (the ear has learned the page); each play a little softer than the last
+              var y = W.scrollY || 0, up = y < (it._y || 0); it._y = y;
+              if (it.once && e.target.__ssE) return; if (it.down && up) return; if (it.max && (it._n || 0) >= it.max) return;
+              e.target.__ssE = 1; it._n = (it._n || 0) + 1;
+              lastE = t; S.play(it.sound, it.fade ? {db: -it.fade * (it._n - 1)} : undefined);
             });
           }, {rootMargin: '-30% 0px -30% 0px'});
           [].forEach.call(D.querySelectorAll(it.sel), function (el) { io2.observe(el); });

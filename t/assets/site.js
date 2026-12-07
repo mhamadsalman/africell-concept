@@ -81,7 +81,7 @@
      o: hold (pin length in screens), dur / back (seconds), enter / leave (screens before the pin). Returns go(p) for taps. */
   const playScene = (el, dist, render, o, before) => {
     if (!eased) { const st0 = pinScene(el, dist, render, before); scrub(st0, render); return { st: st0, go: null }; }
-    let p = 0, target = 0, rate = 1, on = false, raf = 0, lastT = 0;
+    let p = 0, target = 0, rate = 1, on = false, raf = 0, lastT = 0, scrubDone = false;
     const host = el.closest('section') || el;
     const tick = now => {
       raf = 0; const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
@@ -115,6 +115,15 @@
     let st = null;
     const check = y => {
       if (!st) return; const yy = y == null ? window.scrollY : y, vh = window.innerHeight;
+      /* 1207d o.scrubIn (5G): the scene FOLLOWS THE FINGER while it rises into view (AfScroll's eased y = every frame, smooth),
+         plays its climb ONCE, then rests back on its first frame and hands over (o.onDone: the hint). No clock, no replays. */
+      if (o.scrubIn) {
+        if (scrubDone) return;
+        const q = Math.max(0, Math.min(1, (yy - (st.start - vh * 0.9)) / (vh * 0.85)));
+        if (q !== p && !raf) { p = target = q; render(p); }
+        if (q >= 1) { scrubDone = true; setTimeout(() => { on = true; go(0, 1 / 0.8); setTimeout(() => { el.classList.add('is-yours'); if (o.onDone) o.onDone(); }, 850); }, 700); }
+        return;
+      }
       if (!on && yy > st.start - vh * o.enter) { on = true; go(1, 1 / o.dur); }
       else if (on && yy < st.start - vh * o.leave) { on = false; go(0, 1 / o.back); }
     };
@@ -124,7 +133,7 @@
     scrubbers.push(check);
     window.addEventListener('scroll', () => check(), { passive: true });
     el.setAttribute('data-play', '');
-    return { st, go: (t, secs) => { on = true; go(t, Math.max(Math.abs(t - p) / (secs || 0.7), 0.05)); }, at: () => p };
+    return { st, go: (t, secs) => { scrubDone = true; on = true; go(t, Math.max(Math.abs(t - p) / (secs || 0.7), 0.05)); }, at: () => p, done: () => scrubDone && !raf && el.classList.contains('is-yours') };
   };
   const scrub = (st, render) => { let lp = -1; scrubbers.push(y => { const p = Math.max(0, Math.min(1, ((y == null ? window.scrollY : y) - st.start) / ((st.end - st.start) || 1))); if (y != null && p === lp) return; lp = p; render(p); }); };
 
@@ -774,6 +783,28 @@
     $$('[data-scrub]').forEach(el => {
       const ws = splitWords(el, 'sw');
       el.classList.add('is-split');
+      /* 1207d MotionSites word-by-word blur reveal (an intentional text reveal, never over a photo): each .word goes from
+         .12 + blur(4px) to 1 + sharp, scrubbed 'top 85%' -> 'top 35%', the block turns 2deg -> 0. Touch: AfScroll's eased y.
+         The filter lives only while the block is in its run; past it every word is filter:none. */
+      if (el.hasAttribute('data-blur')) {
+        el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+        ws.forEach(w => w.classList.add('word'));
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo(el, { rotate: 2 }, { rotate: 0, ease: 'none', duration: 1 }, 0)
+          .fromTo(ws, { opacity: 0.12, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0px)', ease: 'none', duration: 0.3, stagger: 0.7 / Math.max(1, ws.length - 1) }, 0);
+        let lp = -1;
+        const set = p => {
+          p = Math.max(0, Math.min(1, p)); if (p === lp) return; lp = p; tl.progress(p);
+          if (p >= 1) ws.forEach(w => { w.style.filter = 'none'; });
+        };
+        if (eased) {
+          let top = 0;
+          const measure = () => { top = el.getBoundingClientRect().top + window.scrollY; };
+          measure(); ScrollTrigger.addEventListener('refresh', measure);
+          scrubbers.push(y => { const vh = window.innerHeight, r = top - (y == null ? window.scrollY : y); set((vh * 0.85 - r) / (vh * 0.5)); });
+        } else ScrollTrigger.create({ trigger: el, start: 'top 85%', end: 'top 35%', onUpdate: s => set(s.progress), onRefresh: s => set(s.progress) });
+        return;
+      }
       // touch: the words light up on a clock once the statement is in sight (never half lit where the finger stopped)
       if (eased) gsap.fromTo(ws, { opacity: 0.17 }, { opacity: 1, ease: 'none', duration: 0.5, stagger: 1.7 / Math.max(1, ws.length), scrollTrigger: { trigger: el, start: 'top 78%', toggleActions: 'play none none reverse' } });
       else gsap.fromTo(ws, { opacity: 0.17 }, {
@@ -781,6 +812,38 @@
         scrollTrigger: { trigger: el, start: 'top 86%', end: 'bottom 62%', scrub: 0.4 }
       });
     });
+
+    // --- 1207d scroll-scrubbed film (MotionSites scroll-landing / WISA): behind #about the film's time follows the scroll ---
+    // all-intra copy (every frame a keyframe) so each seek is one frame; seeks only when the last one landed; asleep off screen
+    (() => {
+      const v = $('video[data-scrub-video]'); if (!v) return;
+      const box = v.closest('section') || v.parentNode;
+      if (navigator.connection && navigator.connection.saveData) return;   // Save-Data: the poster only
+      v.muted = true; v.preload = 'metadata'; v.src = v.dataset.scrubSrc;
+      let dur = 0, want = -1, on = false, top = 0, h = 1;
+      const measure = () => { const r = box.getBoundingClientRect(); top = r.top + window.scrollY; h = r.height || 1; };
+      const seek = () => {
+        if (want < 0 || !dur || v.seeking) return;
+        const t = want * Math.max(0, dur - 0.05); if (Math.abs(v.currentTime - t) > 0.015) v.currentTime = t;
+      };
+      const go = y => {
+        if (!on) return;
+        const vh = window.innerHeight, sy = y == null ? window.scrollY : y;
+        want = Math.max(0, Math.min(1, (sy + vh - top) / (h + vh))); seek();
+      };
+      v.addEventListener('loadedmetadata', () => { dur = v.duration || 0; v.classList.add('ready'); go(); });
+      v.addEventListener('seeked', seek);
+      new IntersectionObserver(es => {
+        on = es[es.length - 1].isIntersecting;
+        if (on) { measure(); if (v.preload !== 'auto') v.preload = 'auto'; go(); }
+      }, { rootMargin: '240px 0px' }).observe(box);
+      window.addEventListener('resize', measure, { passive: true });
+      ScrollTrigger.addEventListener('refresh', measure);
+      if (eased) window.AfScroll.on(y => go(y)); else window.addEventListener('scroll', () => go(), { passive: true });
+      // iOS draws no frame until the film has played once: prime it on the first touch
+      const prime = () => { try { const p = v.play(); if (p && p.then) p.then(() => { v.pause(); seek(); }).catch(() => {}); } catch (e) { /* */ } };
+      window.addEventListener('touchstart', prime, { once: true, passive: true });
+    })();
 
     // --- reveals ---
     // short and on time: starts as the block enters, done within ~0.7 s; anything already scrolled past just appears
@@ -946,7 +1009,7 @@
       setTier(tierAt(p));
     };
     // touch: the gauge climbs the four speeds on a clock and rests on the last; a tap on a tier sends the clock there (no scrolling)
-    const pl = playScene(sec, () => Math.round(window.innerHeight * 2.6), render, { nopin: true, hold: 0, dur: 2.7, back: 0.9, enter: 0.55, leave: 0.9 });
+    const pl = playScene(sec, () => Math.round(window.innerHeight * 2.6), render, { nopin: true, scrubIn: true, hold: 0, dur: 2.7, back: 0.9, enter: 0.55, leave: 0.9 });
     const st = pl.st;
     // tapping a tier jumps the scene to it
     $$('button[data-tier]', sec).forEach(b => b.addEventListener('click', () => {
@@ -1004,13 +1067,11 @@
       let kicked = false;
       const ready = () => {
         if (!pl.go) return true;
-        const p = pl.at(); if (p >= 0.98) return true;
-        if (!kicked && p < 0.02) { kicked = true; pl.go(1, 2.7); }   // the visitor stopped just short of the pin: play it for them
-        return false;
+        return pl.done();   // 1207d: the climb played once with the scroll and came home to D6,000 - now the hint, never a replay
       };
       const cancel = onArrive(meter, 0.6, () => {
         let lastT = 0, loop = 1, over = false, tm = 0, li = -1, lp = 0;
-        const fin = natural => { if (over) return; over = true; clearTimeout(tm); inner.removeEventListener('pointerdown', hit, true); inner.removeEventListener('touchstart', hit, true); if (natural && pl.go) pl.go(1, 0.9); };
+        const fin = natural => { if (over) return; over = true; clearTimeout(tm); inner.removeEventListener('pointerdown', hit, true); inner.removeEventListener('touchstart', hit, true); if (natural && pl.go) pl.go(TG[0], 0.6); };
         const hit = e => { if (e.isTrusted !== false) fin(false); };
         inner.addEventListener('pointerdown', hit, true); inner.addEventListener('touchstart', hit, { capture: true, passive: true });
         AF.demo(meter, Object.assign({ id: 'g5', touch: inner, hint: 'turn', loops: 2, travel: 1500, label: 'Drag to choose', labelAt: [.5, -.085],

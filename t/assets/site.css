@@ -1677,3 +1677,11 @@ html:not(.js) .river-prog{display:none}
 @keyframes icoFly{0%{transform:none}45%{transform:translateX(160%);opacity:0}46%{transform:translateX(-160%);opacity:0}100%{transform:none;opacity:1}}
 .btn:hover .ico,.btn:active .ico{animation:icoFly .5s cubic-bezier(.4,0,.2,1)}
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}.btn:hover .ico,.btn:active .ico{animation:none}}
+
+/* ---------- 1207d: #about scroll-scrubbed film (MotionSites scroll-landing) + word blur reveal ---------- */
+.about{position:relative;isolation:isolate}
+.about-film{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#170b2c url(video/nebula-scrub-poster.webp) 50% 50%/cover no-repeat}
+.about-film video{display:block;width:100%;height:100%;object-fit:cover}
+.about-veil{position:absolute;inset:0;background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.72) 16%,rgba(255,255,255,.66) 50%,rgba(255,255,255,.74) 84%,#fff 100%)}
+.statement[data-blur]{transform-origin:0 100%}
+.statement .word{display:inline-block}

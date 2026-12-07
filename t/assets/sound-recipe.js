@@ -16,7 +16,7 @@
     master: -23,                                             // dB (the old LIVE_GAIN .22 was -13.2)
     bus: { amb: 0, music: 0, ui: 0, accent: 0 },             // dB per bus (amb and music are empty: no bed, no music)
     sound: {                                                 // dB per sound, on top of its bus
-      hello: -3, whoosh: 9, chime: -5, land: 0, msg: -4, sent: -3, done: -5, swell: 2,     // accent bus: the moments
+      hello: -3, whoosh: 3, chime: -5, land: 0, msg: -4, sent: -3, done: -5, swell: 2,     // accent bus: the moments
       peak: -2, step: 2,                                                              // 1207b: the bundle climb + its peak
       tap: 3, tick: 9, typing: 3                                                      // ui bus: the small touches
     }
@@ -88,7 +88,7 @@
     },
     interactions: [
       { sel: 'button, .btn, a, [role="button"], input[type="range"]', on: 'tap', sound: 'tap' },   // soft taps on buttons, links, choices
-      { sel: 'main > section', on: 'enter', sound: 'whoosh', gap: 1.6 },                          // a whisper of air as a section arrives
+      { sel: 'main > section', on: 'enter', sound: 'whoosh', gap: 7, once: true, down: true, max: 4, fade: 2.5, maxSpeed: 1400 },   // 1207d: a whisper on the first 4 NEW chapters only, softer each time, then silence
       { sel: '.ftr', on: 'enter', sound: 'swell', gap: 1.6 }                                      // a calm swell when the footer arrives
     ],
     mix: {}                                                  // THE PASTE: "Copy settings" from ?mix=1 goes here
