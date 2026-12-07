@@ -1008,7 +1008,12 @@
     /* 1 THE FIRST SCREEN (phones): six seconds idle on the hero (its opening has landed by then) and the page itself glides down
        a seventh of the screen, shows the doors row and glides home; again every six seconds until the first real scroll. Any touch
        stops it where it is. Desktop keeps its own Scroll cue and its scrubbed hero. */
-    if (eased) AF.peek({ after: 6000, repeat: 6000, vh: 0.14, duration: 820, until: 'firstScroll', when: () => window.scrollY <= 4 && !root.classList.contains('menu-open') });
+    /* 1207a THE PAGE PLAYS ITSELF: the hero lands (2.6 s), the map demos its blooms and a fingertip taps it ("Tap the map"), then
+       at 4.6 s the page glides down a fifth of the screen to show what comes next and back, then the dot Scroll cue rises. The first
+       touch, wheel or key ends all of it. */
+    if (eased) AF.peek({ after: 4600, repeat: 7000, vh: 0.2, duration: 900, until: 'firstScroll', when: () => window.scrollY <= 4 && !root.classList.contains('menu-open') });
+    const pinB = $('.hx-pin[data-anchor="Banjul"]');
+    if (pinB && eased) setTimeout(() => { if (window.scrollY <= 4 && AF.sinceInput() > 2000) AF.tap([pinB], Object.assign({}, NOW, { id: 'heromap', label: 'Tap the map', labelAt: [.5, -1.6] })); }, 2700);
     /* 2 A PINNED SCENE HOLDS A FULL, SEALED SCREEN (5G, the river, the story): nothing of the next section shows and a peek would
        show nothing either. So when a visitor sits still on one, a small light says the page goes on; a tap on it takes them there. */
     if (eased) {
@@ -1017,13 +1022,17 @@
       cue.setAttribute('aria-label', 'Scroll down, the page continues'); cue.innerHTML = '<i aria-hidden="true"></i><span>Scroll</span>';
       d.body.appendChild(cue);
       let shown = null;
-      const pinned = () => { const vh = window.innerHeight; for (let i = 0; i < pins.length; i++) { const r = pins[i].getBoundingClientRect(); if (r.top <= 2 && r.bottom > vh + 60) return pins[i]; } return null; };
-      const show = w => { if (w === shown) return; shown = w; cue.classList.toggle('on', !!w); };
-      setInterval(() => { if (d.hidden) return; show(AF.sinceInput() > 3500 && !$('.afd-layer') && !root.classList.contains('menu-open') && !sheetOpen() ? pinned() : null); }, 500);
+      const hero = $('.hx'), t0 = performance.now();
+      /* the first screen counts too (1207a): idle on the hero once its opening has landed = the dot cue, bottom centre */
+      const pinned = () => { const vh = window.innerHeight; if (hero && window.scrollY <= 4 && performance.now() - t0 > 3600) return hero;
+        for (let i = 0; i < pins.length; i++) { const r = pins[i].getBoundingClientRect(); if (r.top <= 2 && r.bottom > vh + 60) return pins[i]; } return null; };
+      const show = w => { if (w === shown) return; shown = w; cue.classList.toggle('on', !!w); if (w) cue.classList.toggle('af-hero', w === hero); };
+      setInterval(() => { if (d.hidden) return; show((AF.sinceInput() > 3500 || (shown === null && window.scrollY <= 4 && AF.sinceInput() > 3000)) && !$('.afd-layer') && !root.classList.contains('menu-open') && !sheetOpen() ? pinned() : null); }, 500);
       AF.onScroll(() => show(null));
       AF.onInput(e => { if (!e || !cue.contains(e.target)) show(null); });
       cue.addEventListener('click', () => {
         const w = shown || pinned(); show(null); if (!w) return;
+        if (w === hero) { window.scrollTo({ top: Math.round(window.innerHeight * 0.85), behavior: 'smooth' }); return; }
         window.scrollTo({ top: Math.round(w.getBoundingClientRect().bottom + window.scrollY - 76), behavior: 'smooth' });
       });
     }

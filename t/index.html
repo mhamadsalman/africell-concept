@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1206v">
+<meta name="build" content="1207a">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Africell Gambia · The Gambian Network (design concept)</title>
@@ -10,8 +10,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Africell Gambia · The Gambian Network">
 <meta property="og:description" content="A new website concept for Africell Gambia: 87 numbers, 5G, bundles and Afrimoney.">
-<meta property="og:url" content="https://mhamadsalman.github.io/africell-concept/">
-<meta property="og:image" content="https://mhamadsalman.github.io/africell-concept/assets/og.jpg">
+<meta property="og:url" content="https://mhamadsalman.github.io/africell-concept/t/">
+<meta property="og:image" content="https://mhamadsalman.github.io/africell-concept/t/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:site_name" content="Africell Gambia (design concept)">
@@ -24,11 +24,26 @@
 <meta name="twitter:image" content="https://mhamadsalman.github.io/africell-concept/assets/og.jpg">
 <meta name="twitter:image:alt" content="The Gambian Network: Africell's signal arcs in purple and orange over a map of The Gambia">
 <meta name="format-detection" content="telephone=no">
-<link rel="canonical" href="https://mhamadsalman.github.io/africell-concept/">
+<link rel="canonical" href="https://mhamadsalman.github.io/africell-concept/t/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Africell Gambia · The Gambian Network (design concept)","description":"A design concept for Africell Gambia: 5G for home and office, Mix Bundles, Afrimoney, eSIM, the 87 numbers and 26 outlets. Not the official Africell website.","inLanguage":"en","isAccessibleForFree":true,"about":{"@type":"Organization","name":"Africell Gambia","url":"https://africell.gm/"}}</script>
 <meta name="theme-color" content="#902C8E">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23902C8E'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='800' font-size='36' text-anchor='middle' fill='white'%3Ea%3C/text%3E%3C/svg%3E">
+<script>
+/* AFQ (1207a) - ONE quality tier for every canvas on the page: a weak phone gets fewer dots and a lower pixel ratio, never a
+   different design. tier low | mid | high, dpr (the cap to use), k (multiply your dot count by it). ?q=low|mid|high forces.
+   A live probe watches the first 1.6 s of frames after load: a phone that cannot hold ~45 fps drops one tier and fires 'afq'. */
+(function(W){var n=navigator,d=document.documentElement,c=n.hardwareConcurrency||6,m=n.deviceMemory||8,
+cn=n.connection||{},slow=cn.saveData||/(^|-)2g|3g/.test(cn.effectiveType||''),touch=W.matchMedia&&matchMedia('(pointer:coarse)').matches,
+f=/[?&]q=(low|mid|high)/.exec(location.search),T={low:[1.25,.5],mid:[1.5,.75],high:[2,1]};
+function set(t){var A=W.AFQ=W.AFQ||{};A.tier=t;A.dpr=Math.min(W.devicePixelRatio||1,T[t][0]);A.k=T[t][1];
+  d.classList.remove('q-low','q-mid','q-high');d.classList.add('q-'+t)}
+set(f?f[1]:(slow||c<=2||m<=2)?'low':touch?'mid':'high');W.AFQ.forced=!!f;
+if(!f&&W.requestAnimationFrame)W.addEventListener('load',function(){var fr=[],t0=0;requestAnimationFrame(function k(t){if(!t0)t0=t;fr.push(t);
+  if(t-t0<1600){requestAnimationFrame(k);return}if(document.hidden||fr.length<10)return;var g=[];for(var i=1;i<fr.length;i++)g.push(fr[i]-fr[i-1]);
+  g.sort(function(a,b){return a-b});var md=g[g.length>>1];W.AFQ.ms=Math.round(md*10)/10;
+  if(md>22&&W.AFQ.tier!=='low'){set(W.AFQ.tier==='high'?'mid':'low');try{W.dispatchEvent(new Event('afq'))}catch(e){}}})})})(window);
+</script>
 <script>
 /* hidden animation states only exist while JS is alive; a watchdog shows everything if the scripts never arrive */
 (function(){var d=document.documentElement,rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,19 +63,28 @@ function T(e){var n=performance.now(),t=e.timeStamp;return t>0&&n-t>=0&&n-t<400?
 function halt(){if(raf){cancelAnimationFrame(raf);raf=0}W.removeEventListener('touchstart',halt,P);W.removeEventListener('wheel',halt,P);W.removeEventListener('keydown',halt,P)}
 function release(){if(!armed)return;armed=false;d.classList.remove('fs-on');D.removeEventListener('touchstart',ts,P);D.removeEventListener('touchmove',tm,NP);
   D.removeEventListener('touchend',te,P);D.removeEventListener('touchcancel',te,P);W.removeEventListener('mousedown',desk,P);W.removeEventListener('keydown',desk,P)}
-function desk(){if(dead||W.AfSound)release()}
+function desk(e){if(!W.AfSound&&!dead){if(!W.__fsCtx)try{W.__fsCtx=new AC({latencyHint:'interactive'})}catch(x){}early()}release()}
 function ts(e){halt();if(id!==null)return;var t=e.changedTouches[0];id=t.identifier;x0=t.clientX;y0=t.clientY;s0=top();moved=false;S=[[T(e),y0]];
   /* the sound engine is built while the finger lands (silent, suspended), so the lift has nothing heavy left: resume and play */
-  if(!pre&&W.AfSound&&W.AfSound.ac){pre=true;try{W.AfSound.ac()}catch(x){}}}
+  if(!pre){pre=true;try{if(W.AfSound&&W.AfSound.ac)W.AfSound.ac();else if(!W.__fsCtx)W.__fsCtx=new AC({latencyHint:'interactive'})}catch(x){}}}
+/* THE EARLY UNLOCK (1207a): a slow phone can touch before the sound files arrive; this touch must still be the unlock. Inside the
+   gesture: resume the ONE context (the engine adopts W.__fsCtx when it lands and starts at once), a 1-sample buffer, the playback
+   session, and on iPhone a silent looping media element (the silent switch). Only when the engine is not there yet. */
+function early(){if(W.AfSound||!W.__fsCtx)return;var c=W.__fsCtx;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(x){}
+  try{if(c.state!=='running')c.resume();var b=c.createBufferSource();b.buffer=c.createBuffer(1,1,c.sampleRate);b.connect(c.destination);b.start(0)}catch(x){}
+  if(/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){try{var a=D.createElement('audio');a.setAttribute('playsinline','');a.loop=true;
+  a.src='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAACAgICA';a.style.cssText='position:absolute;width:0;height:0;opacity:0';
+  (D.body||d).appendChild(a);var pp=a.play();if(pp&&pp.catch)pp.catch(function(){});W.__fsMedia=a}catch(x){}}
+  W.__fsGest=performance.now()}
 function tm(e){if(id===null)return;var t=find(e.touches,id);if(!t)return;var dy=y0-t.clientY;
   /* inside a tap's own wobble nothing is cancelled (a cancelled touchmove costs the tap its click on an iPhone); past it, the finger is the page's */
   if(!moved){if(M.abs(dy)<8&&M.abs(x0-t.clientX)<8)return;moved=true;slop=M.max(-8,M.min(8,dy))}
   if(e.cancelable)e.preventDefault();
   S.push([T(e),t.clientY]);if(S.length>16)S.shift();
   W.scrollTo(0,M.max(0,M.min(lim(),s0+dy-slop)))}
-function te(e){if(id===null||!find(e.changedTouches,id))return;id=null;var end=e.type==='touchend',a=top(),mx=lim(),tE=T(e);
+function te(e){if(id===null||!find(e.changedTouches,id))return;id=null;var end=e.type==='touchend',a=top(),mx=lim(),tE=T(e);if(end)early();
   /* the sound engine is in (or will never come): this touch was the unlock, the page is the browser's again */
-  if(end&&(dead||W.AfSound||(W.SoundUnlock&&W.SoundUnlock.instance)))release();
+  if(end&&(dead||W.AfSound||W.__fsGest||(W.SoundUnlock&&W.SoundUnlock.instance)))release();
   if(!moved||!end)return;
   /* the finger's speed over its last 100 ms (px per ms, + = page goes down); a finger that rested before lifting gives none */
   var n=S.length,l=S[n-1],i=n-1,v=0;
@@ -98,26 +122,53 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap&text=0123456789" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=1206v">
-<link rel="stylesheet" href="assets/n87scene.css?v=1206v">
-<link rel="stylesheet" href="assets/look1206.css?v=1206v">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap&text=0123456789" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap&text=0123456789"></noscript>
+<link rel="stylesheet" href="assets/site.css?v=1207a">
+<link rel="stylesheet" href="assets/n87scene.css?v=1207a">
+<link rel="stylesheet" href="assets/look1206.css?v=1207a">
+<link rel="stylesheet" href="assets/amie.css?v=1207a">
+<link rel="stylesheet" href="assets/esim.css?v=1207a">
+<link rel="stylesheet" href="assets/tour.css?v=1207a">
+<script defer src="assets/afscroll.js?v=1207a"></script>
+<script defer src="assets/sound-unlock.js?v=1207a"></script>
+<script defer src="assets/site-sound-mix.js?v=1207a"></script>
+<script defer src="assets/sound-recipe.js?v=1207a"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script defer src="assets/afscroll.js?v=1206v"></script>
-<script defer src="assets/hero3d.js?v=1206v"></script>
-<script defer src="assets/globe.js?v=1206v"></script>
-<script defer src="assets/sound-unlock.js?v=1206v"></script>
-<script defer src="assets/site-sound-mix.js?v=1206v"></script>
-<script defer src="assets/sound-recipe.js?v=1206v"></script>
-<script defer src="assets/dust.js?v=1206v"></script>
-<script defer src="assets/affordance.js?v=1206v"></script>
-<script defer src="assets/site.js?v=1206v"></script>
-<script defer src="assets/n87scene.js?v=1206v"></script>
-<script defer src="assets/amie-dots.js?v=1206v"></script>
+<script defer src="assets/dust.js?v=1207a"></script>
+<script defer src="assets/affordance.js?v=1207a"></script>
+<script defer src="assets/site.js?v=1207a"></script>
+<script>
+/* SPEED (1207a): three.js (125 KB) no longer holds every other script back - it loads on its own and the hero joins when it lands
+   (the poster holds the hero until then). The section scripts load when their section comes within ~2 screens, or 2.5 s after
+   load, whichever first; the Amie scene waits for three.js. */
+(function(W,D){var hs=D.createElement('script');hs.src='assets/hero3d.js?v=1207a';hs.async=false;
+  var t=D.createElement('script');t.src='https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';t.async=true;
+  function ready(f){if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',f);else f()}
+  t.onload=function(){W.__threeOK=1;ready(function(){D.head.appendChild(hs);W.dispatchEvent(new Event('three'))})};t.onerror=function(){W.__threeOK=-1;ready(function(){D.head.appendChild(hs);W.dispatchEvent(new Event('three'))})};
+  D.head.appendChild(t);
+  var L=[['#numbers','assets/n87scene.js?v=1207a'],['#afrimoney','assets/globe.js?v=1207a'],['#amie','assets/amie-dots.js?v=1207a',1],['#esim','assets/esim.js?v=1207a']];
+  function add(x){if(x.done)return;if(x[2]&&!W.__threeOK){if(!x.wait){x.wait=1;W.addEventListener('three',function(){add(x)})}return}x.done=1;
+    var e=D.createElement('script');e.src=x[1];e.async=false;D.body.appendChild(e)}
+  function go(){if(!W.IntersectionObserver){L.forEach(add);return}var io=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;
+    L.forEach(function(x){if(x.el===en.target){add(x);io.unobserve(en.target)}})})},{rootMargin:'120% 0px 120% 0px'});
+    L.forEach(function(x){x.el=D.querySelector(x[0]);if(x.el)io.observe(x.el);else x.done=1});
+    /* the idle fallback: one light script at a time, when the phone is idle; the heavy Amie scene only by proximity */
+    W.addEventListener('load',function(){var q=L.filter(function(x){return !x[2]}),ri=W.requestIdleCallback||function(f){return setTimeout(f,400)};
+      setTimeout(function n(){var x=q.shift();if(!x)return;add(x);ri(function(){setTimeout(n,700)},{timeout:3000})},3500)})}
+  function posters(){var vs=[].slice.call(D.querySelectorAll('video[data-poster]'));if(!vs.length)return;
+    if(!W.IntersectionObserver){vs.forEach(function(v){v.poster=v.getAttribute('data-poster')});return}
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.poster=en.target.getAttribute('data-poster');io.unobserve(en.target)}})},{rootMargin:'40% 0px'});
+    vs.forEach(function(v){io.observe(v)})}
+  /* three.js late (slow network): the drawn poster holds the hero instead of an empty stage */
+  function hp(){var i=D.querySelector('.hx-poster[data-src]');if(i){i.src=i.getAttribute('data-src');i.removeAttribute('data-src')}}
+  function wait3(){var r=D.documentElement;if(r.classList.contains('rm')||!W.WebGLRenderingContext)hp();
+    setTimeout(function(){if(!W.__threeOK){r.classList.add('hx-wait3');hp()}},1200);
+    if(W.MutationObserver)new MutationObserver(function(){if(r.classList.contains('hx-static'))hp()}).observe(r,{attributes:true,attributeFilter:['class']})}
+  ready(function(){go();posters();wait3()})})(window,document);
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -167,7 +218,7 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
 </svg>
 
 <header class="hdr" id="hdr">
-  <a class="brand" href="#top" aria-label="africell, back to the top"><img class="logo-w" src="assets/brand/africell-logo-white.png" width="640" height="203" alt="africell"><img class="logo-p" src="assets/brand/africell-logo-purple.png" width="640" height="203" alt="africell"></a>
+  <a class="brand" href="#top" aria-label="africell, back to the top"><img class="logo-w" src="assets/brand/africell-logo-white.webp" width="640" height="203" alt="africell"><img class="logo-p" src="assets/brand/africell-logo-purple.webp" width="640" height="203" alt="africell"></a>
   <nav class="nav" aria-label="Main">
     <a href="#network">5G</a>
     <a href="#bundles">Bundles</a>
@@ -218,7 +269,7 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
   <div class="hx-stage" aria-hidden="true">
     <div class="hx-fallback">
       <svg class="hx-map2d" viewBox="-640 -300 1240 560" aria-hidden="true" focusable="false"><path d="M-555 178 L-509 -70 L-117 -86 L-36 -219 L79 -228 L221 -90 L332 -87 L451 -181 L524 -20 L368 106 L212 96 L57 -22 L-76 107 L-141 112 L-227 190 L-555 178Z" fill="rgba(144,44,142,.05)" stroke="rgba(144,44,142,.35)" stroke-width="2"/><path d="M-545 125h0M-545 136h0M-545 147h0M-545 158h0M-545 169h0M-534 70h0M-534 81h0M-534 92h0M-534 103h0M-534 114h0M-534 125h0M-534 136h0M-534 147h0M-534 158h0M-534 169h0M-523 15h0M-523 26h0M-523 37h0M-523 48h0M-523 59h0M-523 70h0M-523 81h0M-523 92h0M-523 103h0M-523 114h0M-523 125h0M-523 136h0M-523 147h0M-523 158h0M-523 169h0M-512 -51h0M-512 -40h0M-512 -29h0M-512 -18h0M-512 -7h0M-512 4h0M-512 15h0M-512 26h0M-512 37h0M-512 48h0M-512 59h0M-512 70h0M-512 81h0M-512 92h0M-512 103h0M-512 114h0M-512 125h0M-512 136h0M-512 147h0M-512 158h0M-512 169h0M-501 -62h0M-501 -51h0M-501 -40h0M-501 -29h0M-501 -18h0M-501 -7h0M-501 4h0M-501 15h0M-501 26h0M-501 37h0M-501 48h0M-501 59h0M-501 70h0M-501 81h0M-501 92h0M-501 103h0M-501 114h0M-501 125h0M-501 136h0M-501 147h0M-501 158h0M-501 169h0M-501 180h0M-490 -62h0M-490 -51h0M-490 -40h0M-490 -29h0M-490 -18h0M-490 -7h0M-490 4h0M-490 15h0M-490 26h0M-490 37h0M-490 48h0M-490 59h0M-490 70h0M-490 81h0M-490 92h0M-490 103h0M-490 114h0M-490 125h0M-490 136h0M-490 147h0M-490 158h0M-490 169h0M-490 180h0M-479 -62h0M-479 -51h0M-479 -40h0M-479 -29h0M-479 -18h0M-479 -7h0M-479 4h0M-479 15h0M-479 26h0M-479 37h0M-479 48h0M-479 59h0M-479 70h0M-479 81h0M-479 92h0M-479 103h0M-479 114h0M-479 125h0M-479 136h0M-479 147h0M-479 158h0M-479 169h0M-479 180h0M-468 -62h0M-468 -51h0M-468 -40h0M-468 -29h0M-468 -18h0M-468 -7h0M-468 4h0M-468 15h0M-468 26h0M-468 37h0M-468 48h0M-468 59h0M-468 70h0M-468 81h0M-468 92h0M-468 103h0M-468 114h0M-468 125h0M-468 136h0M-468 147h0M-468 158h0M-468 169h0M-468 180h0M-457 -62h0M-457 -51h0M-457 -40h0M-457 -29h0M-457 -18h0M-457 -7h0M-457 4h0M-457 15h0M-457 26h0M-457 37h0M-457 48h0M-457 59h0M-457 70h0M-457 81h0M-457 92h0M-457 103h0M-457 114h0M-457 125h0M-457 136h0M-457 147h0M-457 158h0M-457 169h0M-457 180h0M-446 -62h0M-446 -51h0M-446 -40h0M-446 -29h0M-446 -18h0M-446 -7h0M-446 4h0M-446 15h0M-446 26h0M-446 37h0M-446 48h0M-446 59h0M-446 70h0M-446 81h0M-446 92h0M-446 103h0M-446 114h0M-446 125h0M-446 136h0M-446 147h0M-446 158h0M-446 169h0M-446 180h0M-435 -73h0M-435 -62h0M-435 -51h0M-435 -40h0M-435 -29h0M-435 -18h0M-435 -7h0M-435 4h0M-435 15h0M-435 26h0M-435 37h0M-435 48h0M-435 59h0M-435 70h0M-435 81h0M-435 92h0M-435 103h0M-435 114h0M-435 125h0M-435 136h0M-435 147h0M-435 158h0M-435 169h0M-435 180h0M-424 -73h0M-424 -62h0M-424 -51h0M-424 -40h0M-424 -29h0M-424 -18h0M-424 -7h0M-424 4h0M-424 15h0M-424 26h0M-424 37h0M-424 48h0M-424 59h0M-424 70h0M-424 81h0M-424 92h0M-424 103h0M-424 114h0M-424 125h0M-424 136h0M-424 147h0M-424 158h0M-424 169h0M-424 180h0M-413 -73h0M-413 -62h0M-413 -51h0M-413 -40h0M-413 -29h0M-413 -18h0M-413 -7h0M-413 4h0M-413 15h0M-413 26h0M-413 37h0M-413 48h0M-413 59h0M-413 70h0M-413 81h0M-413 92h0M-413 103h0M-413 114h0M-413 125h0M-413 136h0M-413 147h0M-413 158h0M-413 169h0M-413 180h0M-402 -73h0M-402 -62h0M-402 -51h0M-402 -40h0M-402 -29h0M-402 -18h0M-402 -7h0M-402 4h0M-402 15h0M-402 26h0M-402 37h0M-402 48h0M-402 59h0M-402 70h0M-402 81h0M-402 92h0M-402 103h0M-402 114h0M-402 125h0M-402 136h0M-402 147h0M-402 158h0M-402 169h0M-402 180h0M-391 -73h0M-391 -62h0M-391 -51h0M-391 -40h0M-391 -29h0M-391 -18h0M-391 -7h0M-391 4h0M-391 15h0M-391 26h0M-391 37h0M-391 48h0M-391 59h0M-391 70h0M-391 81h0M-391 92h0M-391 103h0M-391 114h0M-391 125h0M-391 136h0M-391 147h0M-391 158h0M-391 169h0M-391 180h0M-380 -73h0M-380 -62h0M-380 -51h0M-380 -40h0M-380 -29h0M-380 -18h0M-380 -7h0M-380 4h0M-380 15h0M-380 26h0M-380 37h0M-380 48h0M-380 59h0M-380 70h0M-380 81h0M-380 92h0M-380 103h0M-380 114h0M-380 125h0M-380 136h0M-380 147h0M-380 158h0M-380 169h0M-380 180h0M-369 -73h0M-369 -62h0M-369 -51h0M-369 -40h0M-369 -29h0M-369 -18h0M-369 -7h0M-369 4h0M-369 15h0M-369 26h0M-369 37h0M-369 48h0M-369 59h0M-369 70h0M-369 81h0M-369 92h0M-369 103h0M-369 114h0M-369 125h0M-369 136h0M-369 147h0M-369 158h0M-369 169h0M-369 180h0M-358 -73h0M-358 -62h0M-358 -51h0M-358 -40h0M-358 -29h0M-358 -18h0M-358 -7h0M-358 4h0M-358 15h0M-358 26h0M-358 37h0M-358 48h0M-358 59h0M-358 70h0M-358 81h0M-358 92h0M-358 103h0M-358 114h0M-358 125h0M-358 136h0M-358 147h0M-358 158h0M-358 169h0M-358 180h0M-347 -73h0M-347 -62h0M-347 -51h0M-347 -40h0M-347 -29h0M-347 -18h0M-347 -7h0M-347 4h0M-347 15h0M-347 26h0M-347 37h0M-347 48h0M-347 59h0M-347 70h0M-347 81h0M-347 92h0M-347 103h0M-347 114h0M-347 125h0M-347 136h0M-347 147h0M-347 158h0M-347 169h0M-347 180h0M-336 -73h0M-336 -62h0M-336 -51h0M-336 -40h0M-336 -29h0M-336 -18h0M-336 -7h0M-336 4h0M-336 15h0M-336 26h0M-336 37h0M-336 48h0M-336 59h0M-336 70h0M-336 81h0M-336 92h0M-336 103h0M-336 114h0M-336 125h0M-336 136h0M-336 147h0M-336 158h0M-336 169h0M-336 180h0M-325 -73h0M-325 -62h0M-325 -51h0M-325 -40h0M-325 -29h0M-325 -18h0M-325 -7h0M-325 4h0M-325 15h0M-325 26h0M-325 37h0M-325 48h0M-325 59h0M-325 70h0M-325 81h0M-325 92h0M-325 103h0M-325 114h0M-325 125h0M-325 136h0M-325 147h0M-325 158h0M-325 169h0M-325 180h0M-314 -73h0M-314 -62h0M-314 -51h0M-314 -40h0M-314 -29h0M-314 -18h0M-314 -7h0M-314 4h0M-314 15h0M-314 26h0M-314 37h0M-314 48h0M-314 59h0M-314 70h0M-314 81h0M-314 92h0M-314 103h0M-314 114h0M-314 125h0M-314 136h0M-314 147h0M-314 158h0M-314 169h0M-314 180h0M-303 -73h0M-303 -62h0M-303 -51h0M-303 -40h0M-303 -29h0M-303 -18h0M-303 -7h0M-303 4h0M-303 15h0M-303 26h0M-303 37h0M-303 48h0M-303 59h0M-303 70h0M-303 81h0M-303 92h0M-303 103h0M-303 114h0M-303 125h0M-303 136h0M-303 147h0M-303 158h0M-303 169h0M-303 180h0M-292 -73h0M-292 -62h0M-292 -51h0M-292 -40h0M-292 -29h0M-292 -18h0M-292 -7h0M-292 4h0M-292 15h0M-292 26h0M-292 37h0M-292 48h0M-292 59h0M-292 70h0M-292 81h0M-292 92h0M-292 103h0M-292 114h0M-292 125h0M-292 136h0M-292 147h0M-292 158h0M-292 169h0M-292 180h0M-281 -73h0M-281 -62h0M-281 -51h0M-281 -40h0M-281 -29h0M-281 -18h0M-281 -7h0M-281 4h0M-281 15h0M-281 26h0M-281 37h0M-281 48h0M-281 59h0M-281 70h0M-281 81h0M-281 92h0M-281 103h0M-281 114h0M-281 125h0M-281 136h0M-281 147h0M-281 158h0M-281 169h0M-281 180h0M-270 -73h0M-270 -62h0M-270 -51h0M-270 -40h0M-270 -29h0M-270 -18h0M-270 -7h0M-270 4h0M-270 15h0M-270 26h0M-270 37h0M-270 48h0M-270 59h0M-270 70h0M-270 81h0M-270 92h0M-270 103h0M-270 114h0M-270 125h0M-270 136h0M-270 147h0M-270 158h0M-270 169h0M-270 180h0M-259 -73h0M-259 -62h0M-259 -51h0M-259 -40h0M-259 -29h0M-259 -18h0M-259 -7h0M-259 4h0M-259 15h0M-259 26h0M-259 37h0M-259 48h0M-259 59h0M-259 70h0M-259 81h0M-259 92h0M-259 103h0M-259 114h0M-259 125h0M-259 136h0M-259 147h0M-259 158h0M-259 169h0M-259 180h0M-248 -73h0M-248 -62h0M-248 -51h0M-248 -40h0M-248 -29h0M-248 -18h0M-248 -7h0M-248 4h0M-248 15h0M-248 26h0M-248 37h0M-248 48h0M-248 59h0M-248 70h0M-248 81h0M-248 92h0M-248 103h0M-248 114h0M-248 125h0M-248 136h0M-248 147h0M-248 158h0M-248 169h0M-248 180h0M-237 -73h0M-237 -62h0M-237 -51h0M-237 -40h0M-237 -29h0M-237 -18h0M-237 -7h0M-237 4h0M-237 15h0M-237 26h0M-237 37h0M-237 48h0M-237 59h0M-237 70h0M-237 81h0M-237 92h0M-237 103h0M-237 114h0M-237 125h0M-237 136h0M-237 147h0M-237 158h0M-237 169h0M-237 180h0M-226 -73h0M-226 -62h0M-226 -51h0M-226 -40h0M-226 -29h0M-226 -18h0M-226 -7h0M-226 4h0M-226 15h0M-226 26h0M-226 37h0M-226 48h0M-226 59h0M-226 70h0M-226 81h0M-226 92h0M-226 103h0M-226 114h0M-226 125h0M-226 136h0M-226 147h0M-226 158h0M-226 169h0M-226 180h0M-215 -73h0M-215 -62h0M-215 -51h0M-215 -40h0M-215 -29h0M-215 -18h0M-215 -7h0M-215 4h0M-215 15h0M-215 26h0M-215 37h0M-215 48h0M-215 59h0M-215 70h0M-215 81h0M-215 92h0M-215 103h0M-215 114h0M-215 125h0M-215 136h0M-215 147h0M-215 158h0M-215 169h0M-204 -73h0M-204 -62h0M-204 -51h0M-204 -40h0M-204 -29h0M-204 -18h0M-204 -7h0M-204 4h0M-204 15h0M-204 26h0M-204 37h0M-204 48h0M-204 59h0M-204 70h0M-204 81h0M-204 92h0M-204 103h0M-204 114h0M-204 125h0M-204 136h0M-204 147h0M-204 158h0M-204 169h0M-193 -73h0M-193 -62h0M-193 -51h0M-193 -40h0M-193 -29h0M-193 -18h0M-193 -7h0M-193 4h0M-193 15h0M-193 26h0M-193 37h0M-193 48h0M-193 59h0M-193 70h0M-193 81h0M-193 92h0M-193 103h0M-193 114h0M-193 125h0M-193 136h0M-193 147h0M-193 158h0M-182 -73h0M-182 -62h0M-182 -51h0M-182 -40h0M-182 -29h0M-182 -18h0M-182 -7h0M-182 4h0M-182 15h0M-182 26h0M-182 37h0M-182 48h0M-182 59h0M-182 70h0M-182 81h0M-182 92h0M-182 103h0M-182 114h0M-182 125h0M-182 136h0M-182 147h0M-171 -73h0M-171 -62h0M-171 -51h0M-171 -40h0M-171 -29h0M-171 -18h0M-171 -7h0M-171 4h0M-171 15h0M-171 26h0M-171 37h0M-171 48h0M-171 59h0M-171 70h0M-171 81h0M-171 92h0M-171 103h0M-171 114h0M-171 125h0M-171 136h0M-160 -84h0M-160 -73h0M-160 -62h0M-160 -51h0M-160 -40h0M-160 -29h0M-160 -18h0M-160 -7h0M-160 4h0M-160 15h0M-160 26h0M-160 37h0M-160 48h0M-160 59h0M-160 70h0M-160 81h0M-160 92h0M-160 103h0M-160 114h0M-160 125h0M-149 -84h0M-149 -73h0M-149 -62h0M-149 -51h0M-149 -40h0M-149 -29h0M-149 -18h0M-149 -7h0M-149 4h0M-149 15h0M-149 26h0M-149 37h0M-149 48h0M-149 59h0M-149 70h0M-149 81h0M-149 92h0M-149 103h0M-149 114h0M-138 -84h0M-138 -73h0M-138 -62h0M-138 -51h0M-138 -40h0M-138 -29h0M-138 -18h0M-138 -7h0M-138 4h0M-138 15h0M-138 26h0M-138 37h0M-138 48h0M-138 59h0M-138 70h0M-138 81h0M-138 92h0M-138 103h0M-127 -84h0M-127 -73h0M-127 -62h0M-127 -51h0M-127 -40h0M-127 -29h0M-127 -18h0M-127 -7h0M-127 4h0M-127 15h0M-127 26h0M-127 37h0M-127 48h0M-127 59h0M-127 70h0M-127 81h0M-127 92h0M-127 103h0M-116 -84h0M-116 -73h0M-116 -62h0M-116 -51h0M-116 -40h0M-116 -29h0M-116 -18h0M-116 -7h0M-116 4h0M-116 15h0M-116 26h0M-116 37h0M-116 48h0M-116 59h0M-116 70h0M-116 81h0M-116 92h0M-116 103h0M-105 -95h0M-105 -84h0M-105 -73h0M-105 -62h0M-105 -51h0M-105 -40h0M-105 -29h0M-105 -18h0M-105 -7h0M-105 4h0M-105 15h0M-105 26h0M-105 37h0M-105 48h0M-105 59h0M-105 70h0M-105 81h0M-105 92h0M-105 103h0M-94 -117h0M-94 -106h0M-94 -95h0M-94 -84h0M-94 -73h0M-94 -62h0M-94 -51h0M-94 -40h0M-94 -29h0M-94 -18h0M-94 -7h0M-94 4h0M-94 15h0M-94 26h0M-94 37h0M-94 48h0M-94 59h0M-94 70h0M-94 81h0M-94 92h0M-94 103h0M-83 -139h0M-83 -128h0M-83 -117h0M-83 -106h0M-83 -95h0M-83 -84h0M-83 -73h0M-83 -62h0M-83 -51h0M-83 -40h0M-83 -29h0M-83 -18h0M-83 -7h0M-83 4h0M-83 15h0M-83 26h0M-83 37h0M-83 48h0M-83 59h0M-83 70h0M-83 81h0M-83 92h0M-83 103h0M-72 -150h0M-72 -139h0M-72 -128h0M-72 -117h0M-72 -106h0M-72 -95h0M-72 -84h0M-72 -73h0M-72 -62h0M-72 -51h0M-72 -40h0M-72 -29h0M-72 -18h0M-72 -7h0M-72 4h0M-72 15h0M-72 26h0M-72 37h0M-72 48h0M-72 59h0M-72 70h0M-72 81h0M-72 92h0M-72 103h0M-61 -172h0M-61 -161h0M-61 -150h0M-61 -139h0M-61 -128h0M-61 -117h0M-61 -106h0M-61 -95h0M-61 -84h0M-61 -73h0M-61 -62h0M-61 -51h0M-61 -40h0M-61 -29h0M-61 -18h0M-61 -7h0M-61 4h0M-61 15h0M-61 26h0M-61 37h0M-61 48h0M-61 59h0M-61 70h0M-61 81h0M-61 92h0M-50 -194h0M-50 -183h0M-50 -172h0M-50 -161h0M-50 -150h0M-50 -139h0M-50 -128h0M-50 -117h0M-50 -106h0M-50 -95h0M-50 -84h0M-50 -73h0M-50 -62h0M-50 -51h0M-50 -40h0M-50 -29h0M-50 -18h0M-50 -7h0M-50 4h0M-50 15h0M-50 26h0M-50 37h0M-50 48h0M-50 59h0M-50 70h0M-50 81h0M-39 -205h0M-39 -194h0M-39 -183h0M-39 -172h0M-39 -161h0M-39 -150h0M-39 -139h0M-39 -128h0M-39 -117h0M-39 -106h0M-39 -95h0M-39 -84h0M-39 -73h0M-39 -62h0M-39 -51h0M-39 -40h0M-39 -29h0M-39 -18h0M-39 -7h0M-39 4h0M-39 15h0M-39 26h0M-39 37h0M-39 48h0M-39 59h0M-39 70h0M-28 -216h0M-28 -205h0M-28 -194h0M-28 -183h0M-28 -172h0M-28 -161h0M-28 -150h0M-28 -139h0M-28 -128h0M-28 -117h0M-28 -106h0M-28 -95h0M-28 -84h0M-28 -73h0M-28 -62h0M-28 -51h0M-28 -40h0M-28 -29h0M-28 -18h0M-28 -7h0M-28 4h0M-28 15h0M-28 26h0M-28 37h0M-28 48h0M-28 59h0M-17 -216h0M-17 -205h0M-17 -194h0M-17 -183h0M-17 -172h0M-17 -161h0M-17 -150h0M-17 -139h0M-17 -128h0M-17 -117h0M-17 -106h0M-17 -95h0M-17 -84h0M-17 -73h0M-17 -62h0M-17 -51h0M-17 -40h0M-17 -29h0M-17 -18h0M-17 -7h0M-17 4h0M-17 15h0M-17 26h0M-17 37h0M-17 48h0M-6 -216h0M-6 -205h0M-6 -194h0M-6 -183h0M-6 -172h0M-6 -161h0M-6 -150h0M-6 -139h0M-6 -128h0M-6 -117h0M-6 -106h0M-6 -95h0M-6 -84h0M-6 -73h0M-6 -62h0M-6 -51h0M-6 -40h0M-6 -29h0M-6 -18h0M-6 -7h0M-6 4h0M-6 15h0M-6 26h0M-6 37h0M5 -216h0M5 -205h0M5 -194h0M5 -183h0M5 -172h0M5 -161h0M5 -150h0M5 -139h0M5 -128h0M5 -117h0M5 -106h0M5 -95h0M5 -84h0M5 -73h0M5 -62h0M5 -51h0M5 -40h0M5 -29h0M5 -18h0M5 -7h0M5 4h0M5 15h0M5 26h0M16 -216h0M16 -205h0M16 -194h0M16 -183h0M16 -172h0M16 -161h0M16 -150h0M16 -139h0M16 -128h0M16 -117h0M16 -106h0M16 -95h0M16 -84h0M16 -73h0M16 -62h0M16 -51h0M16 -40h0M16 -29h0M16 -18h0M16 -7h0M16 4h0M16 15h0M27 -216h0M27 -205h0M27 -194h0M27 -183h0M27 -172h0M27 -161h0M27 -150h0M27 -139h0M27 -128h0M27 -117h0M27 -106h0M27 -95h0M27 -84h0M27 -73h0M27 -62h0M27 -51h0M27 -40h0M27 -29h0M27 -18h0M27 -7h0M27 4h0M38 -216h0M38 -205h0M38 -194h0M38 -183h0M38 -172h0M38 -161h0M38 -150h0M38 -139h0M38 -128h0M38 -117h0M38 -106h0M38 -95h0M38 -84h0M38 -73h0M38 -62h0M38 -51h0M38 -40h0M38 -29h0M38 -18h0M38 -7h0M49 -216h0M49 -205h0M49 -194h0M49 -183h0M49 -172h0M49 -161h0M49 -150h0M49 -139h0M49 -128h0M49 -117h0M49 -106h0M49 -95h0M49 -84h0M49 -73h0M49 -62h0M49 -51h0M49 -40h0M49 -29h0M49 -18h0M60 -216h0M60 -205h0M60 -194h0M60 -183h0M60 -172h0M60 -161h0M60 -150h0M60 -139h0M60 -128h0M60 -117h0M60 -106h0M60 -95h0M60 -84h0M60 -73h0M60 -62h0M60 -51h0M60 -40h0M60 -29h0M71 -227h0M71 -216h0M71 -205h0M71 -194h0M71 -183h0M71 -172h0M71 -161h0M71 -150h0M71 -139h0M71 -128h0M71 -117h0M71 -106h0M71 -95h0M71 -84h0M71 -73h0M71 -62h0M71 -51h0M71 -40h0M71 -29h0M71 -18h0M82 -216h0M82 -205h0M82 -194h0M82 -183h0M82 -172h0M82 -161h0M82 -150h0M82 -139h0M82 -128h0M82 -117h0M82 -106h0M82 -95h0M82 -84h0M82 -73h0M82 -62h0M82 -51h0M82 -40h0M82 -29h0M82 -18h0M82 -7h0M93 -205h0M93 -194h0M93 -183h0M93 -172h0M93 -161h0M93 -150h0M93 -139h0M93 -128h0M93 -117h0M93 -106h0M93 -95h0M93 -84h0M93 -73h0M93 -62h0M93 -51h0M93 -40h0M93 -29h0M93 -18h0M93 -7h0M93 4h0M104 -194h0M104 -183h0M104 -172h0M104 -161h0M104 -150h0M104 -139h0M104 -128h0M104 -117h0M104 -106h0M104 -95h0M104 -84h0M104 -73h0M104 -62h0M104 -51h0M104 -40h0M104 -29h0M104 -18h0M104 -7h0M104 4h0M115 -183h0M115 -172h0M115 -161h0M115 -150h0M115 -139h0M115 -128h0M115 -117h0M115 -106h0M115 -95h0M115 -84h0M115 -73h0M115 -62h0M115 -51h0M115 -40h0M115 -29h0M115 -18h0M115 -7h0M115 4h0M115 15h0M126 -172h0M126 -161h0M126 -150h0M126 -139h0M126 -128h0M126 -117h0M126 -106h0M126 -95h0M126 -84h0M126 -73h0M126 -62h0M126 -51h0M126 -40h0M126 -29h0M126 -18h0M126 -7h0M126 4h0M126 15h0M126 26h0M137 -161h0M137 -150h0M137 -139h0M137 -128h0M137 -117h0M137 -106h0M137 -95h0M137 -84h0M137 -73h0M137 -62h0M137 -51h0M137 -40h0M137 -29h0M137 -18h0M137 -7h0M137 4h0M137 15h0M137 26h0M137 37h0M148 -150h0M148 -139h0M148 -128h0M148 -117h0M148 -106h0M148 -95h0M148 -84h0M148 -73h0M148 -62h0M148 -51h0M148 -40h0M148 -29h0M148 -18h0M148 -7h0M148 4h0M148 15h0M148 26h0M148 37h0M159 -139h0M159 -128h0M159 -117h0M159 -106h0M159 -95h0M159 -84h0M159 -73h0M159 -62h0M159 -51h0M159 -40h0M159 -29h0M159 -18h0M159 -7h0M159 4h0M159 15h0M159 26h0M159 37h0M159 48h0M170 -128h0M170 -117h0M170 -106h0M170 -95h0M170 -84h0M170 -73h0M170 -62h0M170 -51h0M170 -40h0M170 -29h0M170 -18h0M170 -7h0M170 4h0M170 15h0M170 26h0M170 37h0M170 48h0M170 59h0M181 -128h0M181 -117h0M181 -106h0M181 -95h0M181 -84h0M181 -73h0M181 -62h0M181 -51h0M181 -40h0M181 -29h0M181 -18h0M181 -7h0M181 4h0M181 15h0M181 26h0M181 37h0M181 48h0M181 59h0M181 70h0M192 -117h0M192 -106h0M192 -95h0M192 -84h0M192 -73h0M192 -62h0M192 -51h0M192 -40h0M192 -29h0M192 -18h0M192 -7h0M192 4h0M192 15h0M192 26h0M192 37h0M192 48h0M192 59h0M192 70h0M192 81h0M203 -106h0M203 -95h0M203 -84h0M203 -73h0M203 -62h0M203 -51h0M203 -40h0M203 -29h0M203 -18h0M203 -7h0M203 4h0M203 15h0M203 26h0M203 37h0M203 48h0M203 59h0M203 70h0M203 81h0M214 -95h0M214 -84h0M214 -73h0M214 -62h0M214 -51h0M214 -40h0M214 -29h0M214 -18h0M214 -7h0M214 4h0M214 15h0M214 26h0M214 37h0M214 48h0M214 59h0M214 70h0M214 81h0M214 92h0M225 -84h0M225 -73h0M225 -62h0M225 -51h0M225 -40h0M225 -29h0M225 -18h0M225 -7h0M225 4h0M225 15h0M225 26h0M225 37h0M225 48h0M225 59h0M225 70h0M225 81h0M225 92h0M236 -84h0M236 -73h0M236 -62h0M236 -51h0M236 -40h0M236 -29h0M236 -18h0M236 -7h0M236 4h0M236 15h0M236 26h0M236 37h0M236 48h0M236 59h0M236 70h0M236 81h0M236 92h0M247 -84h0M247 -73h0M247 -62h0M247 -51h0M247 -40h0M247 -29h0M247 -18h0M247 -7h0M247 4h0M247 15h0M247 26h0M247 37h0M247 48h0M247 59h0M247 70h0M247 81h0M247 92h0M258 -84h0M258 -73h0M258 -62h0M258 -51h0M258 -40h0M258 -29h0M258 -18h0M258 -7h0M258 4h0M258 15h0M258 26h0M258 37h0M258 48h0M258 59h0M258 70h0M258 81h0M258 92h0M269 -84h0M269 -73h0M269 -62h0M269 -51h0M269 -40h0M269 -29h0M269 -18h0M269 -7h0M269 4h0M269 15h0M269 26h0M269 37h0M269 48h0M269 59h0M269 70h0M269 81h0M269 92h0M280 -84h0M280 -73h0M280 -62h0M280 -51h0M280 -40h0M280 -29h0M280 -18h0M280 -7h0M280 4h0M280 15h0M280 26h0M280 37h0M280 48h0M280 59h0M280 70h0M280 81h0M280 92h0M291 -84h0M291 -73h0M291 -62h0M291 -51h0M291 -40h0M291 -29h0M291 -18h0M291 -7h0M291 4h0M291 15h0M291 26h0M291 37h0M291 48h0M291 59h0M291 70h0M291 81h0M291 92h0M302 -84h0M302 -73h0M302 -62h0M302 -51h0M302 -40h0M302 -29h0M302 -18h0M302 -7h0M302 4h0M302 15h0M302 26h0M302 37h0M302 48h0M302 59h0M302 70h0M302 81h0M302 92h0M313 -84h0M313 -73h0M313 -62h0M313 -51h0M313 -40h0M313 -29h0M313 -18h0M313 -7h0M313 4h0M313 15h0M313 26h0M313 37h0M313 48h0M313 59h0M313 70h0M313 81h0M313 92h0M324 -84h0M324 -73h0M324 -62h0M324 -51h0M324 -40h0M324 -29h0M324 -18h0M324 -7h0M324 4h0M324 15h0M324 26h0M324 37h0M324 48h0M324 59h0M324 70h0M324 81h0M324 92h0M324 103h0M335 -84h0M335 -73h0M335 -62h0M335 -51h0M335 -40h0M335 -29h0M335 -18h0M335 -7h0M335 4h0M335 15h0M335 26h0M335 37h0M335 48h0M335 59h0M335 70h0M335 81h0M335 92h0M335 103h0M346 -95h0M346 -84h0M346 -73h0M346 -62h0M346 -51h0M346 -40h0M346 -29h0M346 -18h0M346 -7h0M346 4h0M346 15h0M346 26h0M346 37h0M346 48h0M346 59h0M346 70h0M346 81h0M346 92h0M346 103h0M357 -106h0M357 -95h0M357 -84h0M357 -73h0M357 -62h0M357 -51h0M357 -40h0M357 -29h0M357 -18h0M357 -7h0M357 4h0M357 15h0M357 26h0M357 37h0M357 48h0M357 59h0M357 70h0M357 81h0M357 92h0M357 103h0M368 -106h0M368 -95h0M368 -84h0M368 -73h0M368 -62h0M368 -51h0M368 -40h0M368 -29h0M368 -18h0M368 -7h0M368 4h0M368 15h0M368 26h0M368 37h0M368 48h0M368 59h0M368 70h0M368 81h0M368 92h0M368 103h0M379 -117h0M379 -106h0M379 -95h0M379 -84h0M379 -73h0M379 -62h0M379 -51h0M379 -40h0M379 -29h0M379 -18h0M379 -7h0M379 4h0M379 15h0M379 26h0M379 37h0M379 48h0M379 59h0M379 70h0M379 81h0M379 92h0M390 -128h0M390 -117h0M390 -106h0M390 -95h0M390 -84h0M390 -73h0M390 -62h0M390 -51h0M390 -40h0M390 -29h0M390 -18h0M390 -7h0M390 4h0M390 15h0M390 26h0M390 37h0M390 48h0M390 59h0M390 70h0M390 81h0M401 -139h0M401 -128h0M401 -117h0M401 -106h0M401 -95h0M401 -84h0M401 -73h0M401 -62h0M401 -51h0M401 -40h0M401 -29h0M401 -18h0M401 -7h0M401 4h0M401 15h0M401 26h0M401 37h0M401 48h0M401 59h0M401 70h0M412 -150h0M412 -139h0M412 -128h0M412 -117h0M412 -106h0M412 -95h0M412 -84h0M412 -73h0M412 -62h0M412 -51h0M412 -40h0M412 -29h0M412 -18h0M412 -7h0M412 4h0M412 15h0M412 26h0M412 37h0M412 48h0M412 59h0M412 70h0M423 -150h0M423 -139h0M423 -128h0M423 -117h0M423 -106h0M423 -95h0M423 -84h0M423 -73h0M423 -62h0M423 -51h0M423 -40h0M423 -29h0M423 -18h0M423 -7h0M423 4h0M423 15h0M423 26h0M423 37h0M423 48h0M423 59h0M434 -161h0M434 -150h0M434 -139h0M434 -128h0M434 -117h0M434 -106h0M434 -95h0M434 -84h0M434 -73h0M434 -62h0M434 -51h0M434 -40h0M434 -29h0M434 -18h0M434 -7h0M434 4h0M434 15h0M434 26h0M434 37h0M434 48h0M445 -172h0M445 -161h0M445 -150h0M445 -139h0M445 -128h0M445 -117h0M445 -106h0M445 -95h0M445 -84h0M445 -73h0M445 -62h0M445 -51h0M445 -40h0M445 -29h0M445 -18h0M445 -7h0M445 4h0M445 15h0M445 26h0M445 37h0M456 -161h0M456 -150h0M456 -139h0M456 -128h0M456 -117h0M456 -106h0M456 -95h0M456 -84h0M456 -73h0M456 -62h0M456 -51h0M456 -40h0M456 -29h0M456 -18h0M456 -7h0M456 4h0M456 15h0M456 26h0M467 -139h0M467 -128h0M467 -117h0M467 -106h0M467 -95h0M467 -84h0M467 -73h0M467 -62h0M467 -51h0M467 -40h0M467 -29h0M467 -18h0M467 -7h0M467 4h0M467 15h0M467 26h0M478 -117h0M478 -106h0M478 -95h0M478 -84h0M478 -73h0M478 -62h0M478 -51h0M478 -40h0M478 -29h0M478 -18h0M478 -7h0M478 4h0M478 15h0M489 -95h0M489 -84h0M489 -73h0M489 -62h0M489 -51h0M489 -40h0M489 -29h0M489 -18h0M489 -7h0M489 4h0M500 -62h0M500 -51h0M500 -40h0M500 -29h0M500 -18h0M500 -7h0M511 -40h0M511 -29h0M511 -18h0" stroke="#902C8E" stroke-width="5.5" stroke-linecap="round" fill="none" opacity=".75"/><path d="M-504 -34 L-461 -0 L-403 34 L-324 56 L-252 50 L-180 22 L-108 -28 L-36 -73 L43 -106 L115 -118 L158 -90 L194 -39 L241 17 L317 56 L392 84 L461 56 L533 28" stroke="#F38130" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><g fill="#F38130" stroke="#fff" stroke-width="2.5"><circle cx="-536" cy="67" r="7"/><circle cx="-497" cy="-6" r="7"/><circle cx="-515" cy="17" r="7"/><circle cx="-518" cy="39" r="7"/><circle cx="-511" cy="34" r="7"/><circle cx="-526" cy="157" r="7"/><circle cx="-500" cy="11" r="7"/><circle cx="-504" cy="22" r="7"/><circle cx="-493" cy="8" r="7"/><circle cx="-495" cy="18" r="7"/><circle cx="-490" cy="28" r="7"/><circle cx="-488" cy="39" r="7"/><circle cx="-486" cy="112" r="7"/><circle cx="-486" cy="73" r="7"/><circle cx="-475" cy="84" r="7"/><circle cx="-460" cy="9" r="7"/><circle cx="-448" cy="-6" r="7"/><circle cx="-410" cy="-45" r="7"/><circle cx="-252" cy="140" r="7"/><circle cx="-108" cy="-56" r="7"/><circle cx="-83" cy="22" r="7"/><circle cx="-18" cy="-129" r="7"/><circle cx="133" cy="-39" r="7"/><circle cx="234" cy="22" r="7"/><circle cx="356" cy="106" r="7"/><circle cx="389" cy="90" r="7"/></g></svg>
-      <img class="hx-poster" src="assets/img/hero-arcs.png" width="821" height="684" alt="Africell's three signal arcs in purple, magenta and orange" decoding="async">
+      <img class="hx-poster" data-src="assets/img/hero-arcs.webp" width="821" height="684" alt="Africell's three signal arcs in purple, magenta and orange" decoding="async">
     </div>
     <canvas class="hx-canvas"></canvas>
     <canvas class="hx-dust" data-dust="rise" data-pal="light" data-rate="10" aria-hidden="true"></canvas>
@@ -278,80 +329,17 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
   </div>
 </nav>
 
-<!-- ============ OFFERS MARQUEE ============ -->
-<section class="marquee band" aria-label="Current offers">
-  <div class="mq-track">
-    <ul class="mq-list">
-      <li><b>5G</b> unlimited data from <em>D6,000</em></li>
-      <li>Since 4 September 2026, every Africell number begins with <b>87</b></li>
-      <li><b>eSIM</b> D150, <em>3 GB free</em> on activation (T&amp;Cs apply)</li>
-      <li><b>TOK</b> 1,600 minutes for <em>D99</em> · <a class="mq-code" data-tel="*135#">*135#</a></li>
-      <li><b>Mix Bundles</b> from <em>D10</em> · <a class="mq-code" data-tel="*120#">*120#</a> then 6</li>
-      <li><b>Kolareh Credit</b> borrow up to <em>D250</em></li>
-      <li><b>Afrimoney</b> register free · <a class="mq-code" data-tel="*777#">*777#</a></li>
-      <li><b>Free SIM</b> at any of our <em>26 outlets</em></li>
-      <li><b>4G MiFi</b> D2,700 for up to <em>10 users</em></li>
-    </ul>
-    <ul class="mq-list" aria-hidden="true">
-      <li><b>5G</b> unlimited data from <em>D6,000</em></li>
-      <li>Since 4 September 2026, every Africell number begins with <b>87</b></li>
-      <li><b>eSIM</b> D150, <em>3 GB free</em> on activation (T&amp;Cs apply)</li>
-      <li><b>TOK</b> 1,600 minutes for <em>D99</em> · <a class="mq-code" tabindex="-1" data-tel="*135#">*135#</a></li>
-      <li><b>Mix Bundles</b> from <em>D10</em> · <a class="mq-code" tabindex="-1" data-tel="*120#">*120#</a> then 6</li>
-      <li><b>Kolareh Credit</b> borrow up to <em>D250</em></li>
-      <li><b>Afrimoney</b> register free · <a class="mq-code" tabindex="-1" data-tel="*777#">*777#</a></li>
-      <li><b>Free SIM</b> at any of our <em>26 outlets</em></li>
-      <li><b>4G MiFi</b> D2,700 for up to <em>10 users</em></li>
-    </ul>
-  </div>
-</section>
-
-<!-- ============ 02 NEW NUMBERS (87) ============ -->
-<section class="sec numbers" id="numbers" aria-labelledby="n87Title">
-  <div class="orb" aria-hidden="true"></div>
-  <div class="wrap numbers-grid">
-    <div class="numbers-copy">
-      <p class="eyebrow" data-reveal><span class="idx">01</span><span class="bar"></span>New numbers · since 4 September 2026</p>
-      <h2 class="h2" id="n87Title" data-split>More Numbers, <em>Same Network.</em></h2>
-      <p class="lede" data-reveal>The Gambia has moved from 7-digit to 9-digit numbers. Since 4 September 2026 every Africell number begins with 87: just add 87 in front of the 7 digits you had.</p>
-      <div class="n87-card" data-reveal>
-        <label class="n87-label" for="n87">See your new number</label>
-        <div class="n87-out" id="n87Out" aria-hidden="true"><span class="n87-pre">87</span><span class="n87-grp"><span class="n87-d">·</span><span class="n87-d">·</span><span class="n87-d">·</span></span><span class="n87-grp"><span class="n87-d">·</span><span class="n87-d">·</span><span class="n87-d">·</span><span class="n87-d">·</span></span></div>
-        <div class="n87-field"><input class="n87-input" id="n87" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your old 7 digits" aria-describedby="n87Msg n87Safe"></div>
-        <p class="n87-msg" id="n87Msg" aria-live="polite">Type the 7 digits you had before.</p>
-        <p class="n87-safe" id="n87Safe"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>Works on this page only. Nothing is sent or saved.</p>
-      </div>
-      <p class="same-t" data-reveal>Nothing else changes</p>
-      <ul class="same" data-reveal>
-        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Your SIM</li>
-        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Your handset</li>
-        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Your credit and data</li>
-        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Your Afrimoney account and balance</li>
-      </ul>
-    </div>
-    <div class="numbers-photo" data-reveal>
-      <figure class="frame n87-banner n87s" id="n87s" role="img" aria-label="Africell's 87 campaign: five friends sit on the grass in Banjul beside a giant 87 and the words Our new start. Everything stays the same, only the way you dial your number has changed.">
-        <img class="n87s-bg" src="assets/img/af/n87/bg.jpg" srcset="assets/img/af/n87/bg-s.jpg 1000w, assets/img/af/n87/bg.jpg 1600w" sizes="(min-width:960px) 46vw, 260vw" width="1600" height="750" alt="A green park at dusk in magenta light" decoding="async">
-        <div class="n87s-num" aria-hidden="true"><div class="n87s-float"><span class="n87s-burst"></span><img class="n87s-glow" src="assets/img/af/n87/n87-glow.webp" width="344" height="243" alt="The glow of the 87"><img class="n87s-off" src="assets/img/af/n87/n87-off.webp" width="568" height="367" alt="A giant 87, unlit"><img class="n87s-on" src="assets/img/af/n87/n87.webp" width="568" height="367" alt="A giant neon 87"></div></div>
-        <img class="n87s-badge" src="assets/img/af/n87/badge.webp" width="480" height="207" alt="Our new start" aria-hidden="true">
-        <img class="n87s-people" src="assets/img/af/n87/people.webp" width="781" height="432" alt="Five friends sitting on the grass with their phones" aria-hidden="true">
-        <p class="n87s-cap" aria-hidden="true">Everything stays the same<span>Only the way you dial your number changes</span></p>
-      </figure>
-    </div>
-  </div>
-</section>
-
 <!-- ============ 03 5G (pinned) ============ -->
 <div class="sm-in" aria-hidden="true">
 <div class="seam" aria-hidden="true"><canvas data-dust="seam" data-pal="light"></canvas></div></div>
 <section class="g5 band" id="network" aria-labelledby="g5Title">
   <div class="g5-stage">
     <canvas class="band-dust" data-dust="rise" data-pal="band" data-crisp="1" data-rate="12" aria-hidden="true"></canvas>
-    <div class="g5-bg" aria-hidden="true"><video data-src="assets/video/particle-wave.mp4" poster="assets/video/particle-wave-poster.jpg" muted loop playsinline preload="none"></video></div>
+    <div class="g5-bg" aria-hidden="true"><video data-src="assets/video/particle-wave.mp4" data-poster="assets/video/particle-wave-poster.webp" muted loop playsinline preload="none"></video></div>
     <div class="g5-veil" aria-hidden="true"></div>
     <div class="g5-inner">
       <div class="g5-head">
-        <p class="eyebrow"><span class="idx">02</span><span class="bar"></span>5G for home &amp; office</p>
+        <p class="eyebrow"><span class="idx">01</span><span class="bar"></span>5G for home &amp; office</p>
         <h2 class="h2" id="g5Title">Choose your speed. <em>The data is unlimited.</em></h2>
       </div>
       <div class="g5-meter" aria-hidden="true">
@@ -402,6 +390,67 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
           <a class="btn btn-ghost btn-sm" data-tel="111">Call 111</a>
         </div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OFFERS MARQUEE ============ -->
+<section class="marquee band" aria-label="Current offers">
+  <div class="mq-track">
+    <ul class="mq-list">
+      <li><b>5G</b> unlimited data from <em>D6,000</em></li>
+      <li>Since 4 September 2026, every Africell number begins with <b>87</b></li>
+      <li><b>eSIM</b> D150, <em>3 GB free</em> on activation (T&amp;Cs apply)</li>
+      <li><b>TOK</b> 1,600 minutes for <em>D99</em> · <a class="mq-code" data-tel="*135#">*135#</a></li>
+      <li><b>Mix Bundles</b> from <em>D10</em> · <a class="mq-code" data-tel="*120#">*120#</a> then 6</li>
+      <li><b>Kolareh Credit</b> borrow up to <em>D250</em></li>
+      <li><b>Afrimoney</b> register free · <a class="mq-code" data-tel="*777#">*777#</a></li>
+      <li><b>Free SIM</b> at any of our <em>26 outlets</em></li>
+      <li><b>4G MiFi</b> D2,700 for up to <em>10 users</em></li>
+    </ul>
+    <ul class="mq-list" aria-hidden="true">
+      <li><b>5G</b> unlimited data from <em>D6,000</em></li>
+      <li>Since 4 September 2026, every Africell number begins with <b>87</b></li>
+      <li><b>eSIM</b> D150, <em>3 GB free</em> on activation (T&amp;Cs apply)</li>
+      <li><b>TOK</b> 1,600 minutes for <em>D99</em> · <a class="mq-code" tabindex="-1" data-tel="*135#">*135#</a></li>
+      <li><b>Mix Bundles</b> from <em>D10</em> · <a class="mq-code" tabindex="-1" data-tel="*120#">*120#</a> then 6</li>
+      <li><b>Kolareh Credit</b> borrow up to <em>D250</em></li>
+      <li><b>Afrimoney</b> register free · <a class="mq-code" tabindex="-1" data-tel="*777#">*777#</a></li>
+      <li><b>Free SIM</b> at any of our <em>26 outlets</em></li>
+      <li><b>4G MiFi</b> D2,700 for up to <em>10 users</em></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ MEET AMIE: Africell's assistant, out of the network ============ -->
+<section class="sec help amie-sec" id="amie" aria-labelledby="amieTitle">
+  <div class="orb" aria-hidden="true"></div>
+  <div class="wrap help-grid">
+    <div class="amie-copy">
+      <p class="eyebrow" data-reveal><span class="idx">02</span><span class="bar"></span>Meet Amie · on WhatsApp</p>
+      <h2 class="h2" id="amieTitle" data-split>Ask Amie. <em>Your bundle, in one chat.</em></h2>
+      <p class="lede amie-lede" data-reveal>Africell's assistant on WhatsApp: pick a bundle, activate it and get your answer right in the chat.</p>
+    </div>
+    <div class="phone-wrap amie-wrap" data-reveal>
+      <div class="phone" role="img" aria-label="Illustration: a chat with Amie, Africell's WhatsApp assistant, choosing and activating a D50 Mix Bundle">
+        <div class="screen chat-screen" aria-hidden="true">
+          <div class="island"></div>
+          <div class="sc-status"><span>Africell</span><span><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span></div>
+          <div class="ch-head"><span class="ch-av">A<i></i></span><span class="ch-who"><b>Amie <em>· Africell assistant</em></b><small><i></i>online · +220 87 787 7770</small></span></div>
+          <div class="ch-win"><div class="ch-body" id="amieChat">
+            <div class="msg me in"><p>Hi Amie</p></div>
+            <div class="msg bot in"><p>Hello, I'm Amie, Africell's assistant. How can I help you today?</p></div>
+          </div></div>
+          <div class="ch-input"><span>Message Amie</span><b><svg class="ico"><use href="#i-sendmsg"/></svg></b></div>
+        </div>
+      </div>
+      <span class="illus-tag">Illustration</span>
+    </div>
+    <div class="amie-cta">
+      <a class="amie" data-reveal href="https://wa.me/220877877770" target="_blank" rel="noopener" aria-label="Chat with Amie, Africell's assistant, on WhatsApp at +220 87 787 7770">
+        <span class="amie-pic" data-wipe><img src="assets/img/af/amie-whatsapp.jpg" srcset="assets/img/af/amie-whatsapp-s.jpg 900w, assets/img/af/amie-whatsapp.jpg 1740w" sizes="(min-width:960px) 34vw, 100vw" width="1740" height="900" loading="lazy" decoding="async" alt="Meet Amie: Africell's assistant on WhatsApp"></span>
+        <span class="amie-txt"><span class="amie-k"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg>On WhatsApp</span><b>Chat with Amie</b><span class="amie-n">+220 87 787 7770</span><small>Africell's assistant: activate bundles and services right in the chat.</small></span>
+      </a>
     </div>
   </div>
 </section>
@@ -530,33 +579,100 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
 
 <!-- ============ 06 eSIM ============ -->
 <section class="sec esim" id="esim" aria-labelledby="esimTitle">
-  <div class="wrap esim-grid">
-    <div class="esim-visual es-live" data-reveal>
-      <span class="es-ring" aria-hidden="true"></span>
-      <div class="es-phone" role="img" aria-label="Illustration: the phone is checked for eSIM, the eSIM QR code from an Africell outlet is scanned, the signal bars fill and it connects with 3 GB free">
-        <div class="es-screen" aria-hidden="true">
-          <div class="es-status"><span class="es-op"><b class="es-nosim">No SIM</b><b class="es-afr">Africell 4G</b></span><span class="es-bars"><i></i><i></i><i></i><i></i></span></div>
-          <div class="es-s es-s1"><span class="es-ic"><svg class="ico"><use href="#i-phone-check"/></svg><i class="es-ok"><svg class="ico"><use href="#i-check"/></svg></i></span><p class="es-k">Step 1</p><b>eSIM supported</b><small>This phone is ready</small></div>
-          <div class="es-s es-s2"><span class="es-ic"><svg class="ico"><use href="#i-id"/></svg></span><p class="es-k">Step 2</p><b>Any Africell outlet</b><small>Bring your ID</small><span class="es-card"><span class="es-qr"></span><em>Your eSIM QR</em></span></div>
-          <div class="es-s es-s3"><span class="es-cam"><span class="es-qr"></span><i class="es-c1"></i><i class="es-c2"></i><i class="es-c3"></i><i class="es-c4"></i><i class="es-line"></i></span><p class="es-k">Step 3</p><b class="es-t-scan">Scan &amp; connect</b><b class="es-t-act">Activating...</b></div>
-          <div class="es-s es-s4"><span class="es-done"><svg class="ico"><use href="#i-check"/></svg></span><b>Connected</b><span class="es-gb"><b>3 GB</b> free on activation</span><small>D150 one-time · T&amp;Cs apply</small></div>
-        </div>
-      </div>
-      <span class="esim-tag">The Gambia's first · 2018</span>
-      <figure class="esim-face" data-wipe><img src="assets/img/af/esim-face.jpg" width="440" height="300" loading="lazy" decoding="async" alt="A smiling woman in white sunglasses holds her phone, from Africell's eSIM campaign"><figcaption>3 GB free on activation</figcaption></figure>
-    </div>
-    <div class="esim-copy">
+  <div class="wrap ex">
+    <div class="ex-head">
       <p class="eyebrow" data-reveal><span class="idx">05</span><span class="bar"></span>eSIM</p>
-      <h2 class="h2" id="esimTitle" data-split>No plastic. <em>Just scan.</em></h2>
-      <div class="esim-price" data-reveal>
-        <div class="ep"><b>D150</b><span>One-time</span></div>
-        <div class="ep hl"><b>3 GB</b><span>Free on activation (T&amp;Cs apply)</span></div>
+      <h2 class="h2 ex-h2" id="esimTitle" data-split>No plastic. <em>Just scan.</em></h2>
+      <p class="ex-lede" data-reveal>Your Africell line, built into your phone. One visit, one code, and you are on the network.</p>
+    </div>
+    <div class="ex-scene" data-reveal>
+      <div class="ex-stage" id="exStage" data-s="1" role="img" aria-label="Illustration: an Africell SIM card dissolves into dots that stream into a phone and draw the eSIM QR code; the signal bars fill and it reads Africell 4G, Connected, 3 GB free">
+        <div class="ex-glow" aria-hidden="true"></div>
+        <div class="ex-sim" aria-hidden="true">
+          <div class="ex-sim-in">
+            <span class="ex-chip"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <img class="ex-sim-logo" src="assets/brand/africell-logo-white.webp" width="640" height="203" alt="" loading="lazy" decoding="async">
+            <span class="ex-sim-k">4G · LTE</span>
+          </div>
+        </div>
+        <div class="ex-ghost" aria-hidden="true"><svg viewBox="0 0 142 100" preserveAspectRatio="none"><path d="M7 1H118L141 23.5V93a6 6 0 0 1-6 6H7a6 6 0 0 1-6-6V7a6 6 0 0 1 6-6z"/></svg><span>No plastic</span></div>
+        <div class="ex-phone" aria-hidden="true">
+          <div class="ex-screen">
+            <div class="ex-isl"></div>
+            <div class="ex-bar"><span class="ex-op"><b class="ex-op0">No SIM</b><b class="ex-op1">Africell 4G</b></span><span class="ex-sig"><i></i><i></i><i></i><i></i></span></div>
+            <p class="ex-kick">eSIM</p>
+            <div class="ex-slot" id="exSlot">
+              <span class="ex-check1"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M9.3 12.2l1.9 1.9 3.6-3.8"/></svg></span>
+              <span class="ex-dash"></span>
+              <i class="ex-c ex-c1"></i><i class="ex-c ex-c2"></i><i class="ex-c ex-c3"></i><i class="ex-c ex-c4"></i>
+              <i class="ex-scan"></i>
+              <span class="ex-okb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+            </div>
+            <div class="ex-msg">
+              <p class="ex-m ex-m1"><b>eSIM supported</b><span>This phone is ready</span></p>
+              <p class="ex-m ex-m2"><b>Any Africell outlet</b><span>Bring your ID</span></p>
+              <p class="ex-m ex-m3"><b>Scanning</b><span>Hold steady</span></p>
+              <p class="ex-m ex-m4"><b>eSIM active</b><span>Welcome to Africell</span></p>
+            </div>
+            <div class="ex-plan">
+              <svg class="ex-arc" viewBox="0 0 60 60"><path d="M4 56A52 52 0 0 1 56 4"/><path d="M18 56A38 38 0 0 1 56 18"/><path d="M32 56A24 24 0 0 1 56 32"/><circle cx="56" cy="56" r="3.2"/></svg>
+              <p class="ex-plan-k"><i></i>Africell 4G · Connected</p>
+              <div class="ex-plan-row"><b class="ex-plan-gb">3<span>GB</span></b><span class="ex-plan-l">free on<br>activation</span></div>
+              <p class="ex-plan-ft"><span>eSIM</span><span><b>D150</b> one-time</span></p>
+            </div>
+            <i class="ex-home"></i>
+          </div>
+        </div>
+        <canvas class="ex-cv" aria-hidden="true"></canvas>
       </div>
-      <ol class="steps">
-        <li class="step" data-reveal><span class="step-ic"><svg class="ico" aria-hidden="true"><use href="#i-phone-check"/></svg></span><div><span class="step-n">Step 01</span><h3>Check your device</h3><p>Make sure your phone supports eSIM.</p></div></li>
-        <li class="step" data-reveal><span class="step-ic"><svg class="ico" aria-hidden="true"><use href="#i-id"/></svg></span><div><span class="step-n">Step 02</span><h3>Visit an outlet</h3><p>Bring your ID to any Africell outlet to activate it.</p></div></li>
-        <li class="step" data-reveal><span class="step-ic"><svg class="ico" aria-hidden="true"><use href="#i-qr"/></svg><i class="scan" aria-hidden="true"></i></span><div><span class="step-n">Step 03</span><h3>Scan &amp; connect</h3><p>Scan the QR code and you are on the network.</p></div></li>
-      </ol>
+      <button class="ex-replay" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.2h3.2"/></svg>Play again</button>
+    </div>
+    <ol class="ex-steps" aria-label="Three steps to your eSIM">
+      <li><button class="ex-step" type="button" data-i="0"><span class="ex-n">01</span><span class="ex-t"><b>Check your phone</b><span>Make sure it supports eSIM.</span></span><span class="ex-pr" aria-hidden="true"><i></i></span></button></li>
+      <li><button class="ex-step" type="button" data-i="1"><span class="ex-n">02</span><span class="ex-t"><b>Visit any Africell outlet</b><span>Bring your ID to activate it.</span></span><span class="ex-pr" aria-hidden="true"><i></i></span></button></li>
+      <li><button class="ex-step" type="button" data-i="2"><span class="ex-n">03</span><span class="ex-t"><b>Scan the QR</b><span>And you are on the network.</span></span><span class="ex-pr" aria-hidden="true"><i></i></span></button></li>
+    </ol>
+    <div class="ex-foot" data-reveal>
+      <dl class="ex-facts">
+        <div class="ex-f"><dt>One-time</dt><dd class="ex-num"><span class="ex-u">D</span>150</dd></div>
+        <div class="ex-f"><dt>Free on activation</dt><dd class="ex-num">3<span class="ex-u ex-ur">GB</span></dd><dd class="ex-tc">T&amp;Cs apply</dd></div>
+      </dl>
+      <p class="ex-first"><span class="ex-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ex-yr">2018</span><span class="ex-ft">The Gambia's first eSIM came from Africell.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 NEW NUMBERS (87) ============ -->
+<section class="sec numbers" id="numbers" aria-labelledby="n87Title">
+  <div class="orb" aria-hidden="true"></div>
+  <div class="wrap numbers-grid">
+    <div class="numbers-copy">
+      <p class="eyebrow" data-reveal><span class="idx">06</span><span class="bar"></span>New numbers · since 4 September 2026</p>
+      <h2 class="h2" id="n87Title" data-split>More Numbers, <em>Same Network.</em></h2>
+      <p class="lede" data-reveal>The Gambia has moved from 7-digit to 9-digit numbers. Since 4 September 2026 every Africell number begins with 87: just add 87 in front of the 7 digits you had.</p>
+      <div class="n87-card" data-reveal>
+        <label class="n87-label" for="n87">See your new number</label>
+        <div class="n87-out" id="n87Out" aria-hidden="true"><span class="n87-pre">87</span><span class="n87-grp"><span class="n87-d">·</span><span class="n87-d">·</span><span class="n87-d">·</span></span><span class="n87-grp"><span class="n87-d">·</span><span class="n87-d">·</span><span class="n87-d">·</span><span class="n87-d">·</span></span></div>
+        <div class="n87-field"><input class="n87-input" id="n87" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your old 7 digits" aria-describedby="n87Msg n87Safe"></div>
+        <p class="n87-msg" id="n87Msg" aria-live="polite">Type the 7 digits you had before.</p>
+        <p class="n87-safe" id="n87Safe"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>Works on this page only. Nothing is sent or saved.</p>
+      </div>
+      <p class="same-t" data-reveal>Nothing else changes</p>
+      <ul class="same" data-reveal>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Your SIM</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Your handset</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Your credit and data</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Your Afrimoney account and balance</li>
+      </ul>
+    </div>
+    <div class="numbers-photo" data-reveal>
+      <figure class="frame n87-banner n87s" id="n87s" role="img" aria-label="Africell's 87 campaign: five friends sit on the grass in Banjul beside a giant 87 and the words Our new start. Everything stays the same, only the way you dial your number has changed.">
+        <img class="n87s-bg" src="assets/img/af/n87/bg.jpg" srcset="assets/img/af/n87/bg-s.jpg 1000w, assets/img/af/n87/bg.jpg 1600w" sizes="(min-width:960px) 46vw, 260vw" width="1600" height="750" alt="A green park at dusk in magenta light" decoding="async" loading="lazy">
+        <div class="n87s-num" aria-hidden="true"><div class="n87s-float"><span class="n87s-burst"></span><img class="n87s-glow" src="assets/img/af/n87/n87-glow.webp" width="344" height="243" alt="The glow of the 87" loading="lazy"><img class="n87s-off" src="assets/img/af/n87/n87-off.webp" width="568" height="367" alt="A giant 87, unlit" loading="lazy"><img class="n87s-on" src="assets/img/af/n87/n87.webp" width="568" height="367" alt="A giant neon 87" loading="lazy"></div></div>
+        <img class="n87s-badge" src="assets/img/af/n87/badge.webp" width="480" height="207" alt="Our new start" aria-hidden="true" loading="lazy">
+        <img class="n87s-people" src="assets/img/af/n87/people.webp" width="781" height="432" alt="Five friends sitting on the grass with their phones" aria-hidden="true" loading="lazy">
+        <p class="n87s-cap" aria-hidden="true">Everything stays the same<span>Only the way you dial your number changes</span></p>
+      </figure>
     </div>
   </div>
 </section>
@@ -564,7 +680,7 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
 <!-- ============ 07 RATES ============ -->
 <section class="sec rates" id="rates" aria-labelledby="ratesTitle">
   <div class="wrap">
-    <p class="eyebrow" data-reveal><span class="idx">06</span><span class="bar"></span>Everyday rates</p>
+    <p class="eyebrow" data-reveal><span class="idx">07</span><span class="bar"></span>Everyday rates</p>
     <h2 class="h2" id="ratesTitle" data-split>Every rate, <em>in plain sight.</em></h2>
     <div class="rates-grid">
       <div class="rx" id="rx" data-reveal>
@@ -620,7 +736,7 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
   <div class="wrap">
     <div class="devices-head">
       <div>
-        <p class="eyebrow" data-reveal><span class="idx">07</span><span class="bar"></span>Devices</p>
+        <p class="eyebrow" data-reveal><span class="idx">08</span><span class="bar"></span>Devices</p>
         <h2 class="h2" id="devTitle" data-split>Internet for home, office <em>and the road.</em></h2>
       </div>
       <figure class="frame dev-photo" data-reveal><img class="par" data-speed=".085" src="assets/img/people-men.jpg" srcset="assets/img/people-men-s.jpg 720w, assets/img/people-men.jpg 1200w" sizes="(min-width:960px) 44vw, 100vw" width="1200" height="800" loading="lazy" decoding="async" alt="Two men at a table under a tree share something on a phone"></figure>
@@ -664,7 +780,7 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
       <div class="river-inner">
         <div class="river-head">
           <div>
-            <p class="eyebrow"><span class="idx">08</span><span class="bar"></span>Outlets</p>
+            <p class="eyebrow"><span class="idx">09</span><span class="bar"></span>Outlets</p>
             <h2 class="h2" id="outTitle">Free SIM <em>at any outlet.</em></h2>
             <p class="lede">26 Africell outlets along The Gambia, from the Atlantic coast to Basse.</p>
           </div>
@@ -881,7 +997,7 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
 <section class="sec about" id="about" aria-label="The network">
   <div class="orb" aria-hidden="true"></div>
   <div class="wrap">
-    <p class="eyebrow" data-reveal><span class="idx">09</span><span class="bar"></span>The network</p>
+    <p class="eyebrow" data-reveal><span class="idx">10</span><span class="bar"></span>The network</p>
     <p class="statement" data-scrub>Since 2001, Africell has been <em>The Gambian Network</em>: the very first Africell operation, the market leader since July 2006, and today the network of over two million subscribers.</p>
     <div class="stats">
       <div class="stat" data-reveal><div class="stat-num"><span data-count="26">26</span></div><p>Africell outlets, from Banjul to Basse</p></div>
@@ -896,7 +1012,7 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
   <div class="st-pin">
     <div class="wrap st-wrap">
       <div class="st-head">
-        <p class="eyebrow" data-reveal><span class="idx">10</span><span class="bar"></span>Our story</p>
+        <p class="eyebrow" data-reveal><span class="idx">11</span><span class="bar"></span>Our story</p>
         <h2 class="h2" id="storyTitle" data-split>Where Africell <em>began.</em></h2>
       </div>
       <div class="st-scene">
@@ -927,7 +1043,7 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
   <div class="wrap csr-grid">
     <figure class="frame csr-photo" data-reveal data-wipe><img class="par par-lite" data-speed=".03" src="assets/img/af/csr-mother-baby.jpg" srcset="assets/img/af/csr-mother-baby-s.jpg 700w, assets/img/af/csr-mother-baby.jpg 1020w" sizes="(min-width:1100px) 34vw, 100vw" width="1020" height="771" loading="lazy" decoding="async" alt="A mother outside a rural health post holds her sleeping newborn, wrapped in a knitted blanket"></figure>
     <div>
-      <p class="eyebrow" data-reveal><span class="idx">11</span><span class="bar"></span>Community</p>
+      <p class="eyebrow" data-reveal><span class="idx">12</span><span class="bar"></span>Community</p>
       <h2 class="h2" id="csrTitle" data-split>Beyond <em>the network.</em></h2>
       <p class="lede" data-reveal>Africell supports health, women's empowerment, education, sport and social causes.</p>
       <ul class="pillars">
@@ -945,9 +1061,9 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
 <!-- ============ 12 HELP + APP ============ -->
 <section class="sec help" id="help" aria-labelledby="helpTitle">
   <div class="orb" aria-hidden="true"></div>
-  <div class="wrap help-grid">
+  <div class="wrap help-grid help-care">
     <div>
-      <p class="eyebrow" data-reveal><span class="idx">12</span><span class="bar"></span>Help &amp; the app</p>
+      <p class="eyebrow" data-reveal><span class="idx">13</span><span class="bar"></span>Help &amp; the app</p>
       <h2 class="h2" id="helpTitle" data-split>Help is one <em>call away.</em></h2>
       <a class="help-big" data-reveal data-tel="111"><b>111</b><span>Call<br>Africell</span></a>
       <div class="help-lines" data-reveal>
@@ -956,25 +1072,6 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
         <div class="help-line"><span><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>Visit us</span><b><a href="#outlets">26 outlets, Banjul to Basse</a></b></div>
         <div class="help-line"><span><svg class="ico" aria-hidden="true"><use href="#i-app"/></svg>MyAfricell app</span><b>Africell + Afrimoney self-care</b></div>
       </div>
-      <a class="amie" data-reveal href="https://wa.me/2207877770" target="_blank" rel="noopener" aria-label="Chat with Amie, Africell's assistant, on WhatsApp at +220 787 7770">
-        <span class="amie-pic" data-wipe><img src="assets/img/af/amie-whatsapp.jpg" srcset="assets/img/af/amie-whatsapp-s.jpg 900w, assets/img/af/amie-whatsapp.jpg 1740w" sizes="(min-width:960px) 34vw, 100vw" width="1740" height="900" loading="lazy" decoding="async" alt="Meet Amie: Africell's assistant on WhatsApp, +2207877770"></span>
-        <span class="amie-txt"><span class="amie-k"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg>On WhatsApp</span><b>Chat with Amie</b><span class="amie-n">+220 787 7770</span><small>Africell's assistant: activate bundles and services right in the chat.</small></span>
-      </a>
-    </div>
-    <div class="phone-wrap amie-wrap" data-reveal>
-      <div class="phone" role="img" aria-label="Illustration: a chat with Amie, Africell's WhatsApp assistant, choosing and activating a D50 Mix Bundle">
-        <div class="screen chat-screen" aria-hidden="true">
-          <div class="island"></div>
-          <div class="sc-status"><span>Africell</span><span><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span></div>
-          <div class="ch-head"><span class="ch-av">A<i></i></span><span class="ch-who"><b>Amie <em>· Africell assistant</em></b><small><i></i>online · +220 787 7770</small></span></div>
-          <div class="ch-win"><div class="ch-body" id="amieChat">
-            <div class="msg me in"><p>Hi Amie</p></div>
-            <div class="msg bot in"><p>Hello, I'm Amie, Africell's assistant. How can I help you today?</p></div>
-          </div></div>
-          <div class="ch-input"><span>Message Amie</span><b><svg class="ico"><use href="#i-sendmsg"/></svg></b></div>
-        </div>
-      </div>
-      <span class="illus-tag">Illustration</span>
     </div>
   </div>
 </section>
@@ -985,10 +1082,10 @@ if(!seen&&n-t0>30000)clearInterval(iv)},250)}})();
 <div class="sm-in" aria-hidden="true">
 <div class="seam" aria-hidden="true"><canvas data-dust="seam" data-pal="light"></canvas></div></div>
 <footer class="ftr band">
-  <div class="ftr-bg" aria-hidden="true"><video data-src="assets/video/nebula-river.mp4" poster="assets/video/nebula-river-poster.jpg" muted loop playsinline preload="none"></video></div>
+  <div class="ftr-bg" aria-hidden="true"><video data-src="assets/video/nebula-river.mp4" data-poster="assets/video/nebula-river-poster.webp" muted loop playsinline preload="none"></video></div>
   <canvas class="ftr-fx" aria-hidden="true"></canvas>
   <div class="wrap">
-    <p class="ftr-mark ftr-logo"><img src="assets/brand/africell-logo-white.png" width="640" height="203" alt="africell"></p>
+    <p class="ftr-mark ftr-logo"><img src="assets/brand/africell-logo-white.webp" width="640" height="203" alt="africell" loading="lazy" decoding="async"></p>
     <p class="ftr-line">The Gambian Network.</p>
     <div class="ftr-cols">
       <div><h4>Network</h4><ul><li><a href="#network">5G home &amp; office</a></li><li><a href="#bundles">Mix Bundles</a></li><li><a href="#rates">Rates</a></li><li><a href="#devices">Devices</a></li></ul></div>

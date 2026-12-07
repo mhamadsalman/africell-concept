@@ -49,7 +49,7 @@
 .river-bg::after{background:linear-gradient(180deg,#4E1563 0,rgba(78,21,99,.6) 26px,rgba(78,21,99,0) 84px) no-repeat 0 0/100% 84px,radial-gradient(70% 45% at 50% 58%,rgba(243,129,48,.16),transparent 70%),linear-gradient(180deg,rgba(59,15,74,.5) 0%,rgba(59,15,74,0) 26%,rgba(124,34,127,0) 72%,rgba(90,22,104,.5) 100%)}
 /* footer: night - the nebula glows out of a near-black aubergine */
 .ftr{background:#621A70}
-.ftr-bg{background:url(video/nebula-river-poster.jpg) 50% 50%/cover no-repeat,linear-gradient(175deg,#4A1560,#5A1668 55%,#8A2486);background-blend-mode:screen}
+.ftr-bg{background:url(video/nebula-river-poster.webp) 50% 50%/cover no-repeat,linear-gradient(175deg,#4A1560,#5A1668 55%,#8A2486);background-blend-mode:screen}
 .ftr-bg::after{background:linear-gradient(180deg,#621A70 0,rgba(98,26,112,.72) 40px,rgba(74,20,90,.44) 170px,rgba(46,12,56,.5) 46%,rgba(30,8,38,.82) 100%)}
 /* the strip of offers: a ribbon of light with soft edges */
 .marquee{background:linear-gradient(90deg,#8E1F7F,#B4246B 26%,#902C8E 52%,#A01775 78%,#8E1F7F)}

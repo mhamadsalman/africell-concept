@@ -1,12 +1,14 @@
 /* sound-unlock.js - website sound that really starts on phones. Plain script, no build. Master copy: Websites\tools\sound-unlock.js
    (copy it into the site as js/sound-unlock.js; LIBRARY page: phone-sound-unlock).
 
+   HIS LAW (2026-12-04, law 13): the site opens straight on the hero. NO intro page, NO opening screen, NO cover, NO words
+   ("Touch to enter" is dead), NO button. The first swipe on the first screen starts the sound: tools\first-swipe-unlock.js
+   holds that first finger, and THIS file unlocks the audio inside its touchend.
+
    WHAT IT FIXES
    1. A swipe that scrolls is NOT a user activation (iOS Safari, Chrome): a visitor who only scrolls never hears the sound.
-      -> the site's opening screen (the "cover") stays up until the first touch and catches it: touch-action:none and a
-      non-passive touchmove, so the first finger cannot become a scroll and its touchend / pointerup / click unlocks audio.
-      A quiet "Touch to enter" line (text only, no button) fades in after `hintDelay`. Desktop: click or key unlocks, wheel
-      enters. Reduced motion: the hint does not pulse (the page makes its cover static).
+      -> first-swipe-unlock.js (inline in <head>) makes the first touch a real gesture; this file listens for every
+      touchend / pointerup / mousedown / click / keydown on the page (capture) and unlocks inside it. Desktop: click or key.
    2. An AudioContext made before a gesture stays 'suspended' -> inside the gesture handler, synchronously: resume() and a
       1-sample silent buffer. Works with engines that create their context lazily (context() may create it).
    3. iPhone silent switch mutes Web Audio -> navigator.audioSession.type='playback' (iOS 17+) and, on iOS / iPadOS, a
@@ -16,37 +18,31 @@
       and on the next touch. One instance only: a second SoundUnlock() call returns the first.
    (5. Stutter is the engine's job: schedule ahead on ctx.currentTime, latencyHint 'playback', no ConvolverNode.)
 
-   THE HOOK (3 lines in the engine or right after it) - the engine exposes its AudioContext getter and its start:
+   THE HOOK - the shared engine tools\site-sound-mix.js calls it by itself; a page with its own start calls:
       SoundUnlock({context:()=>engine.ctx(),      // its ONE AudioContext; may create it lazily (called inside the gesture)
                    start:()=>engine.start(),      // starts the sound (fade in); called synchronously inside the gesture
-                   cover:'#intro', onEnter:fly}); // the opening screen + the page's own exit animation (default: 500 ms fade)
-   Options: isOn()=>bool (default true: sound wanted) · hint:'Touch to enter' (desktop: 'Click to enter') · hintDelay:1000 ms
-            · skip:true (tooling: no cover, still unlocks on any gesture).
-   The cover needs position:fixed; inset:0 and a z-index above the page. Style the hint with --su-hint-color / --su-hint-font
-   / --su-hint-top on the cover. If this file fails to load, the page must fall back to its old cover (guard with
-   window.SoundUnlock). Returns {unlock, enter, state()}; window.SoundUnlock.instance is the live one.
+                   isOn:()=>engine.wants(),       // optional (default true: sound wanted)
+                   cover:null});                  // always null on a new site
+   Returns {unlock, enter, state()}; window.SoundUnlock.instance is the live one.
+
+   RETIRED 2026-12-06 (his words: «can we do it without this page ... This look boring» · «i dont want this shit - this is
+   a lazy solution»): the `hint` / `hintDelay` options and the "Touch to enter" / "Click to enter" line are gone - this
+   file never writes words on a page. `cover` is LEGACY ONLY: a page built before 2026-12-04 that still passes its own
+   cover element keeps working (the cover catches the first touch and fades, with onEnter), with a console warning;
+   site_check INTRO flags it. Sites already live carry their own older copy of this file and are not changed by this one.
 */
 (function () {
   'use strict';
   if (window.SoundUnlock) return;
   var IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var FINE = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
-  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var ACT = ['touchend', 'pointerup', 'mousedown', 'click', 'keydown'];
+    var ACT = ['touchend', 'pointerup', 'mousedown', 'click', 'keydown'];
 
   function css() {
     if (document.getElementById('su-css')) return;
     var s = document.createElement('style'); s.id = 'su-css';
     s.textContent =
       '.su-catch{pointer-events:auto!important;touch-action:none;overscroll-behavior:none;animation:none!important;cursor:pointer;' +
-      '-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
-      '.su-hint{position:absolute;left:0;right:0;top:var(--su-hint-top,calc(46% + clamp(84px,13vh,128px) + max(0px,(min(150vw,1100px) - 585px)*.1)));margin:0;padding:0;text-align:center;' +
-      'text-indent:.24em;font:500 11px/1 var(--su-hint-font,"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:.24em;' +
-      'text-transform:uppercase;color:var(--su-hint-color,currentColor);opacity:0;transition:opacity .9s ease;pointer-events:none}' +
-      '.su-hint.su-show{opacity:.86;animation:suPulse 2.8s ease-in-out .9s infinite}' +
-      '.su-out .su-hint{opacity:0!important;animation:none!important;transition-duration:.25s}' +
-      '@keyframes suPulse{0%,100%{opacity:.86}50%{opacity:.38}}' +
-      '@media (prefers-reduced-motion:reduce){.su-hint.su-show{animation:none}}';
+      '-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';
     (document.head || document.documentElement).appendChild(s);
   }
 
@@ -63,11 +59,12 @@
     if (SoundUnlock.instance) return SoundUnlock.instance;
     o = o || {};
     var isOn = o.isOn || function () { return true; };
-    var ctx = null, started = false, entered = false, hooked = false, media = null, cover = null, hint = null, hintT = 0;
+    var ctx = null, started = false, entered = false, hooked = false, media = null, cover = null;
 
     function session() { try { if ('audioSession' in navigator && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {} }
 
     function mediaEl() {
+      if (!media && window.__fsMedia) media = window.__fsMedia;   /* the head's first-swipe script already started one (1207a) */
       if (media || !IOS) return media;
       try {
         var a = document.createElement('audio'), wv = silentWav(), triedBlob = false;
@@ -108,7 +105,6 @@
 
     function enter() {
       if (entered) return; entered = true;
-      clearTimeout(hintT);
       if (!cover) return;
       var c = cover;
       c.classList.add('su-out');
@@ -128,7 +124,7 @@
     }
     function onWheel(e) { if (!entered) { if (e.cancelable) e.preventDefault(); enter(); } }
 
-    /* the cover */
+    /* LEGACY: a cover element from a page built before 2026-12-04 (law 13: a new site has none). No words are added. */
     cover = !o.skip && o.cover ? (typeof o.cover === 'string' ? document.querySelector(o.cover) : o.cover) : null;
     if (cover) {
       var cs = getComputedStyle(cover);
@@ -139,10 +135,7 @@
       cover.classList.add('su-catch');
       cover.addEventListener('touchmove', stop, { passive: false });
       cover.addEventListener('wheel', onWheel, { passive: false });
-      hint = document.createElement('p'); hint.className = 'su-hint'; hint.setAttribute('aria-hidden', 'true');
-      hint.textContent = o.hint || (FINE ? 'Click to enter' : 'Touch to enter');
-      cover.appendChild(hint);
-      hintT = setTimeout(function () { hint.classList.add('su-show'); }, RM ? 150 : (o.hintDelay == null ? 1000 : o.hintDelay));
+      try { console.warn('sound-unlock.js: cover is retired (law 13: no intro page, the first swipe starts the sound) - pass cover:null with first-swipe-unlock.js'); } catch (e) {}
     } else entered = true;
 
     /* every activation anywhere, for the life of the page: first unlock, and the re-unlock after an interruption */

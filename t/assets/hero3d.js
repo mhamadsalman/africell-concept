@@ -154,7 +154,7 @@
       vertexShader: [
         'attribute float aIn; attribute float aRiv; attribute float aRnd; attribute float aFade;',
         'uniform float uTime,uReveal,uPR,uSize,uFar,uNear; uniform vec2 uSrc; uniform vec4 uB[6]; uniform vec3 uP; uniform float uBA;',
-        'varying vec3 vCol; varying float vA;',
+        'varying vec3 vCol; varying float vA; varying float vG;',
         'void main(){',
         ' vec3 p=position;',
         ' float dd=distance(p.xz,uSrc);',
@@ -173,7 +173,7 @@
         ' vec4 mv=modelViewMatrix*vec4(p,1.);',
         ' gl_Position=projectionMatrix*mv;',
         ' float base=mix(.62,1.18,aIn)*(1.+aRiv*aIn*.55);',
-        ' gl_PointSize=uSize*base*(1.+w*1.1+b*1.7)*uPR*(10./-mv.z);',
+        ' gl_PointSize=uSize*1.1*base*(1.+w*1.1+b*1.7)*uPR*(10./-mv.z);',
         ' vec3 cOut=vec3(.80,.67,.84);',
         ' vec3 cIn=mix(vec3(.565,.173,.557),vec3(.627,.09,.459),aRnd);',
         ' vec3 c=mix(cOut,cIn,aIn);',
@@ -184,11 +184,18 @@
         ' c=mix(c,vec3(.99,.6,.24),clamp((b-.75)*1.2,0.,1.)*aIn);',
         ' float fog=smoothstep(uFar,uNear,-mv.z);',
         ' vCol=c; vA=rv*aFade*mix(.42,1.,aIn)*(.78+.22*tw)*(.7+.6*w+.8*b)*fog;',
+        ' vG=clamp(aIn*(.45+.35*tw)+aRiv*aIn*.4+w*.8+b*.9,0.,1.6);',
         '}'].join('\n'),
       fragmentShader: [
-        'varying vec3 vCol; varying float vA;',
-        'void main(){ float r=length(gl_PointCoord-.5); if(r>.5) discard;',
-        ' float a=smoothstep(.5,.28,r)*vA; gl_FragColor=vec4(vCol,a); }'].join('\n')
+        /* 1207a GLASS LAMPS (the QCell lit-hero recipe, tuned for a light ground): each bead glows from inside - a hotter core of its
+           own colour, a slightly deeper rim, one tiny highlight, a soft halo of its own colour. Subtle, never neon. */
+        'varying vec3 vCol; varying float vA; varying float vG;',
+        'void main(){ vec2 q=gl_PointCoord-.5; float r=length(q); if(r>.5) discard;',
+        ' float body=smoothstep(.44,.3,r), halo=smoothstep(.5,.3,r)*(1.-body);',
+        ' float glow=smoothstep(.36,.0,r)*(.55+.35*vG); vec2 h=q-vec2(-.1,-.12); float spec=exp(-dot(h,h)*520.)*.3;',
+        /* on a light page a white heart reads as a hole: the light inside is the bead's own colour turned HOTTER (more red, more chroma), the rim a touch deeper */
+        ' vec3 hot=clamp(vCol*vec3(1.5,1.08,1.18)+vec3(.1,.02,.03),0.,1.); vec3 c=mix(vCol*.9,hot,clamp(glow,0.,1.)); c=mix(c,vec3(1.,.96,.94),spec);',
+        ' float a=(body+halo*(.34+.3*vG))*vA; gl_FragColor=vec4(c,min(a,1.)); }'].join('\n')
     });
     var pts = new T.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 1; mapG.add(pts);
   })();

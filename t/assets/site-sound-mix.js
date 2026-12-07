@@ -416,7 +416,11 @@
       if (ctx) return ctx;
       var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return null;
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* */ }
-      try { ctx = new AC({latencyHint: 'interactive'}); } catch (e) { try { ctx = new AC(); } catch (e2) { return null; } }
+      /* THE EARLY CONTEXT (1207a, Africell): the head's first-swipe script may have made and unlocked the ONE context inside the
+         visitor's first touch, before this file arrived (a slow phone, Gambian 3G): adopt it, never make a second one */
+      if (W.__fsCtx && W.__fsCtx.state !== 'closed') ctx = W.__fsCtx;
+      else { try { ctx = new AC({latencyHint: 'interactive'}); } catch (e) { try { ctx = new AC(); } catch (e2) { return null; } } }
+      W.__fsCtx = ctx;
       eng = Engine(ctx, cfg, mix, {touch: TOUCH});
       S.ctx = ctx; S.engine = eng;
       if (mixMode) meterBuild();
@@ -566,6 +570,13 @@
         if (ctx.state !== 'running') { var p = ctx.resume(); if (p && p.then) p.then(go, function () { /* the next touch (sound-unlock.js) */ }); } else go(); }
     });
     if (!logMode && cfg.unlock !== false && W.SoundUnlock) W.SoundUnlock({context: S.ac, start: S.start, isOn: S.wants, cover: null});
+    /* THE LATE ARRIVAL (1207a): the visitor's first touch came before this file, and the head already unlocked the context inside it
+       (W.__fsGest = when): start now, so the first swipe is never silent. The hello only if that touch was under 2.5 s ago - a hello
+       arriving later, mid-scroll, would be noise. */
+    if (!logMode && W.__fsGest && W.__fsCtx && W.__fsCtx.state !== 'closed' && !S.muted) {
+      if (performance.now() - W.__fsGest > 2500) cfg.hello = null;
+      S.start();
+    }
     (W.requestIdleCallback || function (f) { setTimeout(f, 300); })(function () { colours(cfg).forEach(function (c) { noiseData(c, 48000); noiseData(c, 44100); }); }, {timeout: 2500});
     if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', wire); else wire();
 

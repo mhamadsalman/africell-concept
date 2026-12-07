@@ -1,0 +1,190 @@
+/* eSIM (1207) - the SIM dissolves into dots that draw the eSIM on the phone. Prefix ex-. Script: esim.js. */
+.esim .ex{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "scene" "steps" "foot";row-gap:34px}
+.ex-head{grid-area:head}
+.ex-scene{grid-area:scene;position:relative;width:100%;max-width:620px;justify-self:center}
+.ex-steps{grid-area:steps}
+.ex-foot{grid-area:foot}
+.ex-h2{margin-bottom:0}
+.ex-lede{margin:22px 0 0;max-width:34ch;font:500 17px/1.6 var(--sans);color:var(--muted)}
+
+/* ---------- the stage ---------- */
+.ex-stage{position:relative;width:100%;aspect-ratio:1/1.2;isolation:isolate}
+.ex-stage::before{content:"";position:absolute;inset:-4% -6%;z-index:-2;pointer-events:none;
+  background:radial-gradient(circle,rgba(144,44,142,.22) 0 1px,transparent 1.5px) 0 0/15px 15px;
+  -webkit-mask-image:radial-gradient(closest-side at 52% 50%,#000 10%,transparent 100%);mask-image:radial-gradient(closest-side at 52% 50%,#000 10%,transparent 100%)}
+.ex-glow{position:absolute;right:-8%;top:6%;width:78%;height:88%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(242,140,40,.20),rgba(194,24,127,.10) 55%,transparent 100%)}
+.ex-cv{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+
+/* the physical SIM (Africell purple, gold chip) */
+.ex-sim{position:absolute;left:2%;top:31%;width:40%;aspect-ratio:1.42;transform:rotate(-9deg);z-index:2;container-type:inline-size;
+  filter:drop-shadow(0 16px 18px rgba(80,12,78,.30)) drop-shadow(0 3px 4px rgba(80,12,78,.25))}
+.ex-sim-in{position:absolute;inset:0;border-radius:7cqw;overflow:hidden;
+  clip-path:polygon(0 0,83% 0,100% 23%,100% 100%,0 100%);
+  background:radial-gradient(110% 90% at 18% 0%,rgba(255,170,230,.45),transparent 55%),radial-gradient(90% 80% at 100% 100%,rgba(242,140,40,.38),transparent 60%),linear-gradient(135deg,#9A3196 0%,#902C8E 38%,#A01775 72%,#7C1A6E 100%)}
+.ex-sim-in::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.26) 44%,rgba(255,255,255,0) 58%)}
+.ex-chip{position:absolute;left:11%;top:27%;width:27%;aspect-ratio:1.22;border-radius:14%;display:grid;grid-template-columns:1fr 1fr;gap:7% 9%;padding:9% 8%;
+  background:linear-gradient(135deg,#FBE6A2 0%,#E7B04A 40%,#F8D98A 58%,#C98A2B 100%);box-shadow:inset 0 0 0 1px rgba(130,78,16,.35),0 1px 2px rgba(60,10,40,.35)}
+.ex-chip i{border-radius:2px;box-shadow:inset 0 0 0 1px rgba(130,78,16,.42);background:rgba(255,246,214,.28)}
+.ex-sim-logo{position:absolute;right:9%;bottom:13%;width:42%;height:auto;opacity:.96}
+.ex-sim-k{position:absolute;left:11%;bottom:14%;font:700 5.4cqw/1 var(--sans);letter-spacing:.18em;color:rgba(255,255,255,.78)}
+
+/* the phone */
+.ex-phone{position:absolute;right:2%;top:4%;height:92%;aspect-ratio:9/19.2;z-index:1;container-type:inline-size;border-radius:16%/7.5%;
+  background:linear-gradient(152deg,#4C2252 0%,#1C0A1F 38%,#2A0F2E 70%,#3E1B43 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 60px 70px -46px rgba(60,6,60,.65),0 24px 34px -24px rgba(60,6,60,.45)}
+.ex-phone::after{content:"";position:absolute;left:12%;right:12%;bottom:-5%;height:5%;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,rgba(60,6,60,.28),transparent)}
+.ex-screen{position:absolute;inset:3.3cqw;border-radius:12cqw;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(180deg,#FFFFFF 0%,#FCF7FC 100%)}
+.ex-isl{position:absolute;left:50%;top:3cqw;width:30cqw;height:8.4cqw;margin-left:-15cqw;border-radius:9cqw;background:#120513}
+.ex-bar{display:flex;justify-content:space-between;align-items:center;padding:4.4cqw 8cqw 0 8.5cqw;height:13cqw;font:700 4.1cqw/1 var(--sans);color:var(--ink)}
+.ex-op{position:relative;display:block;width:30cqw;height:5cqw}
+.ex-op b{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;transition:opacity .4s ease}
+.ex-op0{color:rgba(42,11,45,.45)}
+.ex-op1{opacity:0;color:var(--purple)}
+.ex-sig{display:flex;align-items:flex-end;gap:.9cqw;height:4.4cqw}
+.ex-sig i{width:1.3cqw;border-radius:.4cqw;background:rgba(42,11,45,.16);transition:background-color .25s}
+.ex-sig i:nth-child(1){height:1.6cqw}.ex-sig i:nth-child(2){height:2.5cqw}.ex-sig i:nth-child(3){height:3.4cqw}.ex-sig i:nth-child(4){height:4.4cqw}
+.ex-kick{margin:9cqw 0 0;text-align:center;font:700 4cqw/1 var(--sans);letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;color:var(--purple)}
+.ex-slot{position:relative;width:76%;aspect-ratio:1;margin:6cqw auto 0}
+.ex-check1{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .45s ease,transform .6s var(--ease)}
+.ex-check1 svg{width:46%;height:auto;fill:none;stroke:var(--purple);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.ex-check1 path{stroke-dasharray:9;stroke-dashoffset:9;transition:stroke-dashoffset .5s var(--ease)}
+.ex-check1::before{content:"";position:absolute;width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(144,44,142,.10),transparent);box-shadow:0 0 0 1px rgba(144,44,142,.12)}
+.ex-dash{position:absolute;inset:4%;border-radius:7%;border:1.5px dashed rgba(144,44,142,.38);opacity:0;transition:opacity .45s ease}
+.ex-c{position:absolute;width:20%;aspect-ratio:1;border:0 solid var(--purple);opacity:0;transition:opacity .4s ease}
+.ex-c1{left:-3%;top:-3%;border-width:2px 0 0 2px;border-top-left-radius:22%}
+.ex-c2{right:-3%;top:-3%;border-width:2px 2px 0 0;border-top-right-radius:22%}
+.ex-c3{left:-3%;bottom:-3%;border-width:0 0 2px 2px;border-bottom-left-radius:22%}
+.ex-c4{right:-3%;bottom:-3%;border-width:0 2px 2px 0;border-bottom-right-radius:22%}
+.ex-scan{position:absolute;left:0;right:0;top:calc(var(--sy,0) * 100%);height:2px;margin-top:-1px;opacity:0;z-index:4;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#F28C28 20%,#C2187F 80%,transparent);box-shadow:0 0 12px 2px rgba(242,140,40,.45)}
+.ex-okb{position:absolute;right:-9%;bottom:-9%;width:27%;aspect-ratio:1;border-radius:50%;z-index:5;display:grid;place-items:center;
+  background:var(--brand-grad);box-shadow:0 0 0 3px #fff,0 10px 18px -8px rgba(144,44,142,.8);transform:scale(0);transition:transform .55s cubic-bezier(.3,1.6,.5,1)}
+.ex-okb svg{width:58%;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ex-msg{position:relative;height:17cqw;margin-top:8cqw}
+.ex-m{position:absolute;inset:0;margin:0;text-align:center;opacity:0;transform:translateY(2.5cqw);transition:opacity .4s ease,transform .5s var(--ease)}
+.ex-m b{display:block;font:700 6.2cqw/1.2 var(--sans);color:var(--ink);white-space:nowrap}
+.ex-m span{display:block;margin-top:1.6cqw;font:500 4.6cqw/1.2 var(--sans);color:var(--muted);white-space:nowrap}
+
+.ex-home{position:absolute;left:50%;bottom:3.4cqw;width:34cqw;height:1.3cqw;margin-left:-17cqw;border-radius:2cqw;background:rgba(42,11,45,.22)}
+/* the outline the card leaves behind */
+.ex-ghost{position:absolute;left:2%;top:31%;width:40%;aspect-ratio:1.42;transform:rotate(-9deg);z-index:1;display:grid;place-items:center;opacity:0;transition:opacity .9s ease}
+.ex-ghost svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:rgba(144,44,142,.03);stroke:rgba(144,44,142,.42);stroke-width:1.2;stroke-dasharray:3 5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ex-ghost svg path{vector-effect:non-scaling-stroke}
+.ex-ghost span{position:relative;font:700 10.5px/1 var(--sans);letter-spacing:.26em;text-indent:.26em;text-transform:uppercase;color:rgba(144,44,142,.7);white-space:nowrap}
+.ex-stage.is-gb .ex-ghost{opacity:1}
+
+/* states (set by esim.js) */
+.ex-stage[data-s="1"] .ex-m1,.ex-stage[data-s="2"] .ex-m2,.ex-stage[data-s="3"] .ex-m3,.ex-stage[data-s="4"] .ex-m4{opacity:1;transform:none}
+.ex-stage:not([data-s="1"]) .ex-check1{opacity:0;transform:scale(.85)}
+.ex-stage.is-chk .ex-check1 path{stroke-dashoffset:0}
+.ex-stage[data-s="2"] .ex-dash{opacity:1}
+.ex-stage[data-s="3"] .ex-c,.ex-stage[data-s="4"] .ex-c{opacity:1}
+.ex-stage.is-scan .ex-scan{opacity:1}
+.ex-stage.is-ok .ex-okb{transform:scale(1)}
+.ex-stage.is-ok .ex-op0{opacity:0}
+.ex-stage.is-ok .ex-op1{opacity:1}
+.ex-stage[data-b="1"] .ex-sig i:nth-child(-n+1),.ex-stage[data-b="2"] .ex-sig i:nth-child(-n+2),.ex-stage[data-b="3"] .ex-sig i:nth-child(-n+3),.ex-stage[data-b="4"] .ex-sig i{background:var(--purple)}
+
+/* play again */
+.ex-replay{position:absolute;left:2%;bottom:3%;z-index:4;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(144,44,142,.22);background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  font:600 13.5px/1 var(--sans);color:var(--purple);white-space:nowrap;box-shadow:0 10px 24px -16px rgba(90,20,88,.6);animation:exIn .6s var(--ease) both}
+.ex-replay[hidden]{display:none}
+.ex-replay svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ex-replay:hover{background:#fff}
+.ex-replay:focus-visible,.ex-step:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+@keyframes exIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- the three steps ---------- */
+.ex-steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ex-steps li{margin:0}
+.ex-step{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);align-items:baseline;column-gap:12px;width:100%;min-height:72px;padding:19px 0 20px;margin:0;
+  border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ex-n{font:italic 400 26px/1 var(--serif);color:var(--purple);opacity:.4;transition:opacity .4s}
+.ex-t{opacity:.58;transition:opacity .4s}
+.ex-t b{display:block;font:650 17.5px/1.3 var(--sans);font-weight:700;color:var(--ink);letter-spacing:-.005em}
+.ex-t span{display:block;margin-top:4px;font:500 14.5px/1.45 var(--sans);color:var(--muted)}
+.ex-pr{position:absolute;left:0;right:0;bottom:-1px;height:2px;overflow:hidden}
+.ex-pr i{display:block;height:100%;transform-origin:0 50%;transform:scaleX(var(--f,0));background:linear-gradient(90deg,#902C8E,#C2187F 60%,#F28C28)}
+.ex-step.is-live .ex-n,.ex-step.is-done .ex-n,.ex-step.is-live .ex-t,.ex-step.is-done .ex-t{opacity:1}
+.ex-step.is-done .ex-pr i{background:rgba(144,44,142,.30)}
+.ex-step.is-live .ex-pr i{background:linear-gradient(90deg,#902C8E,#C2187F 60%,#F28C28)}
+@media (hover:hover){.ex-step:hover .ex-t{opacity:1}.ex-step:hover .ex-t b{color:var(--purple)}}
+
+/* ---------- price + the 2018 mark ---------- */
+.ex-facts{display:flex;align-items:flex-start;margin:0}
+.ex-f{display:flex;flex-direction:column;padding-right:28px;margin-right:28px;border-right:1px solid var(--line)}
+.ex-f:last-child{padding-right:0;margin-right:0;border-right:0}
+.ex-f dt{order:2;margin-top:12px;font:700 11px/1.2 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ex-num{order:1;margin:0;font:400 clamp(60px,15vw,88px)/.86 var(--serif);letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.ex-u{font-family:"Instrument Serif",var(--serif);font-size:.52em;font-style:italic;color:var(--purple);margin-right:.06em;vertical-align:.62em;letter-spacing:0}
+.ex-ur{margin:0 0 0 .1em}
+.ex-tc{order:3;margin:5px 0 0;font:500 12px/1.3 var(--sans);color:var(--dim)}
+.ex-first{display:flex;align-items:center;gap:12px;margin:30px 0 0;padding-top:22px;border-top:1px solid var(--line)}
+.ex-dots{display:inline-flex;gap:4px;flex:none}
+.ex-dots i{width:6px;height:6px;border-radius:50%;background:#902C8E}
+.ex-dots i:nth-child(2){background:#C2187F}.ex-dots i:nth-child(3){background:#F28C28}
+.ex-yr{flex:none;font:400 30px/1 var(--serif);color:var(--purple);letter-spacing:-.01em}
+.ex-ft{font:500 14px/1.4 var(--sans);color:var(--muted)}
+
+/* ---------- laptop ---------- */
+@media (min-width:960px){
+  .esim .ex{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-areas:"head scene" "steps scene" "foot scene";grid-template-rows:auto auto 1fr;column-gap:clamp(48px,6vw,110px);row-gap:40px;align-items:start}
+  .ex-scene{align-self:center}
+  .ex-stage{aspect-ratio:1/1.04}
+  .ex-h2{font-size:clamp(64px,6.4vw,104px)}
+  .ex-lede{font-size:18px}
+  .ex-sim,.ex-ghost{left:0;top:30%;width:41%}
+  .ex-ghost span{font-size:12px}
+  .ex-phone{right:4%;top:3%;height:94%}
+  .ex-step{min-height:80px;padding:22px 0}
+  .ex-t b{font-size:19px}
+}
+@media (max-width:359px){.ex-f{padding-right:18px;margin-right:18px}.ex-num{font-size:54px}}
+
+/* ---------- round 2: the night screen (glass, like the Amie panel and the 5G band) + the plan card ---------- */
+.ex-phone{background:linear-gradient(152deg,#5A2A60 0%,#1E0B22 36%,#120615 70%,#3A1840 100%)}
+.ex-screen{background:radial-gradient(120% 55% at 50% 0%,rgba(160,40,140,.38),transparent 62%),radial-gradient(90% 40% at 50% 100%,rgba(242,140,40,.16),transparent 70%),linear-gradient(180deg,#1C0921 0%,#12051A 55%,#0B0310 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.ex-screen::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(125deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 32%)}
+.ex-isl{background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.ex-bar{color:#fff}
+.ex-op0{color:rgba(255,255,255,.5)}
+.ex-op1{color:#FFD3F2}
+.ex-sig i{background:rgba(255,255,255,.18)}
+.ex-stage[data-b="1"] .ex-sig i:nth-child(-n+1),.ex-stage[data-b="2"] .ex-sig i:nth-child(-n+2),.ex-stage[data-b="3"] .ex-sig i:nth-child(-n+3),.ex-stage[data-b="4"] .ex-sig i{background:#FFC2EC;box-shadow:0 0 1.6cqw rgba(242,107,196,.8)}
+.ex-kick{margin-top:8cqw;color:#F0A8EA}
+.ex-slot{width:70%;margin-top:5cqw}
+.ex-check1 svg{stroke:#F7C4F1;filter:drop-shadow(0 0 1.4cqw rgba(242,107,196,.7))}
+.ex-check1::before{background:radial-gradient(closest-side,rgba(242,107,196,.16),transparent);box-shadow:0 0 0 1px rgba(255,190,240,.14)}
+.ex-dash{border-color:rgba(255,180,238,.32)}
+.ex-c{border-color:#EE8BE2;filter:drop-shadow(0 0 1.2cqw rgba(242,107,196,.7))}
+.ex-okb{box-shadow:0 0 0 3px #160719,0 0 18px rgba(242,107,196,.75)}
+.ex-msg{height:15cqw;margin-top:6cqw}
+.ex-m b{color:#fff}
+.ex-m span{color:rgba(255,226,248,.62)}
+.ex-home{background:rgba(255,255,255,.34)}
+.ex-plan{position:relative;margin:auto 6cqw 9cqw;padding:5cqw 6cqw 4.6cqw;border-radius:7cqw;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 60%),rgba(40,10,46,.5);
+  box-shadow:inset 0 0 0 1px rgba(255,200,240,.14),0 3cqw 8cqw -3cqw rgba(0,0,0,.6);
+  opacity:0;transform:translateY(6cqw) scale(.97);transition:opacity .5s ease,transform .7s var(--ease)}
+.ex-arc{position:absolute;right:-1cqw;top:-1cqw;width:30%;transform:scaleY(-1);fill:none;stroke-width:1.4;stroke-linecap:round;opacity:.0;transition:opacity .6s .35s ease}
+.ex-arc path{stroke:rgba(255,180,238,.32)}
+.ex-arc path:nth-child(2){stroke:rgba(242,107,196,.45)}
+.ex-arc path:nth-child(3){stroke:rgba(242,140,40,.55)}
+.ex-arc circle{fill:#F28C28;stroke:none;filter:drop-shadow(0 0 3px #F28C28)}
+.ex-plan-k{display:flex;align-items:center;gap:1.8cqw;margin:0;font:700 3.9cqw/1 var(--sans);letter-spacing:.02em;color:rgba(255,232,250,.86);white-space:nowrap}
+.ex-plan-k i{width:1.8cqw;height:1.8cqw;border-radius:50%;background:#7CF2B0;box-shadow:0 0 1.6cqw #7CF2B0}
+.ex-plan-row{display:flex;align-items:flex-end;gap:3cqw;margin-top:3cqw}
+.ex-plan-gb{font:400 21cqw/.82 var(--serif);letter-spacing:-.02em;color:#FFE6F7;text-shadow:0 0 3cqw rgba(242,107,196,.85),0 0 9cqw rgba(242,140,40,.45)}
+.ex-plan-gb span{font-family:"Instrument Serif",var(--serif);font-style:italic;font-size:.5em;margin-left:.08em;color:#FFC2EC}
+.ex-plan-l{padding-bottom:1.2cqw;font:600 3.6cqw/1.25 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,226,248,.7)}
+.ex-plan-ft{display:flex;justify-content:space-between;margin:3.6cqw 0 0;padding-top:3cqw;border-top:1px solid rgba(255,200,240,.14);font:600 3.6cqw/1 var(--sans);color:rgba(255,226,248,.62);white-space:nowrap}
+.ex-plan-ft b{color:#fff;font-weight:800}
+.ex-plan-k,.ex-plan-row,.ex-plan-ft{opacity:0;transform:translateY(2.4cqw);transition:opacity .45s ease,transform .55s var(--ease)}
+.ex-stage.is-gb .ex-plan{opacity:1;transform:none}
+.ex-stage.is-gb .ex-arc{opacity:1}
+.ex-stage.is-gb .ex-plan-k{opacity:1;transform:none;transition-delay:.1s}
+.ex-stage.is-gb .ex-plan-row{opacity:1;transform:none;transition-delay:.2s}
+.ex-stage.is-gb .ex-plan-ft{opacity:1;transform:none;transition-delay:.3s}

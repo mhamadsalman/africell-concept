@@ -1,0 +1,175 @@
+/* =====================================================================
+   SIGNAL LIGHT - the signature look of this site, named and applied (build 1206t)
+   Motif: the three signal arcs of the Africell mark. Light: white-hot pink to brand purple, with the logo's orange as the spark.
+   DAY twin  = white paper, lilac light pools, three faint arcs in a corner, rising particles (dust.js).
+   NIGHT twin = the purple bands as LIGHT: each band has its own depth and its own light source, never one flat paint.
+   Paint only: gradients placed once, nothing here animates except two compositor-only rings. No blur, no backdrop-filter.
+   The hero is not touched by this file.
+   ===================================================================== */
+
+/* ---------- DAY: every light section starts and ends on pure white (no line between two light grounds),
+   carries its lilac in the middle, a pool of light and the three arcs in one corner ---------- */
+:root{
+  --sl-arcs-r:radial-gradient(circle at 100% 0,transparent 0 148px,rgba(160,23,117,.10) 149px 150.5px,transparent 151.5px 238px,rgba(160,23,117,.075) 239px 240.5px,transparent 241.5px 338px,rgba(160,23,117,.05) 339px 340.5px,transparent 341.5px);
+  --sl-arcs-l:radial-gradient(circle at 0 100%,transparent 0 148px,rgba(144,44,142,.09) 149px 150.5px,transparent 151.5px 238px,rgba(144,44,142,.065) 239px 240.5px,transparent 241.5px 338px,rgba(144,44,142,.045) 339px 340.5px,transparent 341.5px);
+  --sl-pool-r:radial-gradient(70% 420px at 100% 0,rgba(242,107,196,.13),rgba(242,107,196,0) 70%);
+  --sl-pool-l:radial-gradient(80% 460px at 0 100%,rgba(243,129,48,.075),rgba(243,129,48,0) 70%);
+  --sl-lilac:linear-gradient(180deg,#fff 0,#FCF7FC 90px,#FBF5FB 220px,#FBF5FB calc(100% - 220px),#FCF7FC calc(100% - 90px),#fff 100%);
+  --sl-white:linear-gradient(180deg,#fff,#fff);
+}
+.numbers,.esim,.devices,.story,.help{background:var(--sl-arcs-r) no-repeat 100% 120px/100% 400px,var(--sl-pool-r) no-repeat 100% 120px/100% 520px,var(--sl-pool-l) no-repeat 0 calc(100% - 140px)/100% 520px,var(--sl-lilac)}
+.router,.bundles,.rates,.about,.csr{background:var(--sl-arcs-l) no-repeat 0 calc(100% - 150px)/100% 400px,var(--sl-pool-l) no-repeat 0 calc(100% - 150px)/100% 520px,var(--sl-pool-r) no-repeat 100% 60px/100% 520px,var(--sl-white)}
+.out-list{background:var(--sl-arcs-r) no-repeat 100% 40px/100% 400px,var(--sl-pool-r) no-repeat 100% 40px/100% 520px,#fff}
+.doors{border-bottom:0;background:linear-gradient(180deg,#FCF3FA 0,#FDF8FC 22px,#fff 64px)}
+
+/* the router: it SENDS. Three lit arcs behind it and one ring that travels out (transform + opacity only) */
+.router-pic::before{content:"";position:absolute;left:50%;top:44%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,transparent 0 37%,rgba(243,129,48,.42) 37.6% 38.6%,transparent 39.4% 57%,rgba(224,69,126,.30) 57.6% 58.6%,transparent 59.4% 77%,rgba(160,23,117,.2) 77.6% 78.6%,transparent 79.4%)}
+.router-pic::after{content:"";position:absolute;left:50%;top:44%;width:56%;aspect-ratio:1;margin:-28% 0 0 -28%;border-radius:50%;border:1.5px solid rgba(243,129,48,.7);pointer-events:none;opacity:0;animation:slSend 3.6s cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes slSend{0%{transform:scale(.6);opacity:0}18%{opacity:.8}100%{transform:scale(2.7);opacity:0}}
+.router-glow{filter:none;background:radial-gradient(closest-side,rgba(255,170,110,.36),rgba(224,69,126,.14) 52%,rgba(160,23,117,0) 76%)}
+.router-card{background:radial-gradient(90% 70% at 16% 44%,rgba(255,214,243,.55),rgba(255,255,255,0) 70%),linear-gradient(160deg,#FFFFFF,#F9EFF9);box-shadow:0 40px 80px -48px rgba(90,20,88,.6),inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.6);overflow:hidden}
+.router-pic img{z-index:1}
+/* the two devices: the same arcs, small, behind each one */
+.dev-stage{background:radial-gradient(circle at 50% 46%,transparent 0 86px,rgba(224,69,126,.22) 87px 88.5px,transparent 89.5px 126px,rgba(160,23,117,.15) 127px 128.5px,transparent 129.5px 166px,rgba(144,44,142,.09) 167px 168.5px,transparent 169.5px)}
+.dev{box-shadow:0 24px 50px -36px rgba(90,20,88,.4),inset 0 1px 0 #fff}
+/* the stats: each number stands on a line of light, not a plain rule */
+.about .stats{border-top:0;background:linear-gradient(90deg,rgba(243,129,48,.7),rgba(224,69,126,.55) 30%,rgba(144,44,142,.16) 70%,rgba(144,44,142,.05)) no-repeat 0 0/100% 1.5px}
+.offer{background:radial-gradient(120% 90% at 100% 0,rgba(242,107,196,.13),rgba(255,255,255,0) 60%),linear-gradient(170deg,#fff,#FAF2FA);box-shadow:0 22px 44px -34px rgba(90,20,88,.45),inset 0 1px 0 #fff}
+.pillar .ico,.step-ic{filter:none}
+
+/* ---------- NIGHT: four bands, four lights ---------- */
+/* 5G: deep violet, a hot magenta core behind the gauge, orange from the corner */
+.g5-stage{background:radial-gradient(62% 40% at 50% 47%,rgba(255,105,205,.46),rgba(255,105,205,0) 72%),radial-gradient(80% 46% at 92% 100%,rgba(243,129,48,.38),rgba(243,129,48,0) 62%),linear-gradient(180deg,#6A1B78 0%,#7E2181 28%,#9A2489 56%,#7C1D7D 80%,#5E1769 100%)}
+.g5-veil{background:linear-gradient(180deg,#6A1B78 0,rgba(106,27,120,.6) 26px,rgba(106,27,120,0) 84px) no-repeat 0 0/100% 84px,radial-gradient(60% 50% at 50% 55%,rgba(75,18,89,0),rgba(75,18,89,.42) 88%)}
+/* Afrimoney: the warm band - magenta that turns to the logo's orange where the money lands */
+.afm{background:linear-gradient(180deg,#8E1F7F 0,rgba(142,31,127,0) 70px) no-repeat 0 0/100% 70px,radial-gradient(110% 38% at 50% 100%,rgba(255,150,70,.62),rgba(255,150,70,0) 72%),radial-gradient(70% 16% at 0 22%,rgba(255,120,205,.30),rgba(255,120,205,0) 70%),linear-gradient(180deg,#8E1F7F 0%,#A01775 32%,#B4246B 62%,#C5425B 86%,#CC5052 100%)}
+/* outlets: dusk on the river - the coolest and deepest of the four */
+.river-stage{background:radial-gradient(90% 34% at 50% 58%,rgba(255,140,220,.22),rgba(255,140,220,0) 70%),linear-gradient(180deg,#4E1563 0%,#5C1A6E 30%,#7C227F 62%,#6A1D74 100%)}
+.river-bg::after{background:linear-gradient(180deg,#4E1563 0,rgba(78,21,99,.6) 26px,rgba(78,21,99,0) 84px) no-repeat 0 0/100% 84px,radial-gradient(70% 45% at 50% 58%,rgba(243,129,48,.16),transparent 70%),linear-gradient(180deg,rgba(59,15,74,.5) 0%,rgba(59,15,74,0) 26%,rgba(124,34,127,0) 72%,rgba(90,22,104,.5) 100%)}
+/* footer: night - the nebula glows out of a near-black aubergine */
+.ftr{background:#621A70}
+.ftr-bg{background:url(video/nebula-river-poster.webp) 50% 50%/cover no-repeat,linear-gradient(175deg,#4A1560,#5A1668 55%,#8A2486);background-blend-mode:screen}
+.ftr-bg::after{background:linear-gradient(180deg,#621A70 0,rgba(98,26,112,.72) 40px,rgba(74,20,90,.44) 170px,rgba(46,12,56,.5) 46%,rgba(30,8,38,.82) 100%)}
+/* the strip of offers: a ribbon of light with soft edges */
+.marquee{background:linear-gradient(90deg,#8E1F7F,#B4246B 26%,#902C8E 52%,#A01775 78%,#8E1F7F)}
+.marquee::before,.marquee::after{display:block;left:0;right:0;width:auto;height:20px;z-index:2}
+.marquee::before{top:0;bottom:auto;background:linear-gradient(180deg,#fff,rgba(255,255,255,0))}
+.marquee::after{top:auto;bottom:0;background:linear-gradient(0deg,#fff,rgba(255,255,255,0))}
+.mq-list li{padding-top:23px;padding-bottom:23px}
+
+/* ---------- NO HARD CUTS: a band's upper edge. The mist of the band's own top colour is painted over the foot of the section
+   above (in the zero-height holder of the dust seam), and shows once the band stands full width ---------- */
+.sm-in{position:relative;height:0;z-index:4;pointer-events:none}
+.sm-in::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:171px;opacity:var(--mist,0);
+  background:linear-gradient(180deg,rgba(var(--sm),0) 0%,rgba(var(--sm),.07) 22%,rgba(var(--sm),.22) 42%,rgba(var(--sm),.5) 62%,rgba(var(--sm),.8) 82%,rgba(var(--sm),.94) 93%,rgb(var(--sm)) 100%)}
+.sm-in{--sm:106,27,120}
+.sm-in:has(+ .afm){--sm:142,31,127}
+.sm-in:has(+ .outlets),.sm-in:has(+ * > .outlets),.sm-in:has(+ * .river-pin){--sm:78,21,99}
+.sm-in:has(+ .ftr){--sm:98,26,112}
+.sm-in:has(+ .ftr)::before,.sm-in:has(+ .outlets)::before,
+html:not(.js) .sm-in::before,html.rm .sm-in::before,html.stall .sm-in::before{opacity:1}
+/* room for the mist under the last words of the section above */
+.numbers,.bundles,.help{padding-bottom:max(190px,clamp(80px,9.5vw,140px))}
+.devices{padding-bottom:max(190px,clamp(80px,9.5vw,140px))}
+/* a band's lower edge: the white foot, longer and with no visible start */
+.is-touch .afm.band::after,.is-touch .g5-stage::after,.is-touch .river-stage::after{height:120px;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.1) 24%,rgba(255,255,255,.34) 46%,rgba(255,255,255,.66) 68%,rgba(255,255,255,.9) 88%,#fff 100%)}
+@media (hover:hover) and (pointer:fine){
+  .afm.band{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 120px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 120px),transparent)}
+  .g5-stage,.river-stage{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 120px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 120px),transparent)}
+}
+
+/* ---------- TYPE LIGHT (the clean glow, his pick): the light is INSIDE the letters. No bloom, no haze. ---------- */
+/* A = light-filled text on the magenta key words. Day: a hot pink core between brand magenta edges. */
+.h2 em,.h2 em .wi,.statement em,.statement em .sw,.router-t em,.offer .big em,.st-year em{
+  color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(180deg,#A01775 8%,#C8259A 34%,#EC4DB2 50%,#C2228F 66%,#8C1568 94%);-webkit-background-clip:text;background-clip:text}
+/* A on the bands: a white-hot core between soft pink edges */
+.band .h2 em,.band .h2 em .wi,.river-stage .h2 em,.river-stage .h2 em .wi,.band .fd-title em,.finder .fd-title em,.hud-name,.sc-hello em{
+  color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(180deg,#FFC9EC 6%,#FFE9F8 32%,#FFFFFF 50%,#FFE1F5 68%,#FFB6E4 96%);-webkit-background-clip:text;background-clip:text}
+.h2 em .wi,.statement em .sw{padding-right:.07em;margin-right:-.07em}
+/* C = rim light on the big numerals and prices. Day: the top of each figure catches the light, the foot goes deep. */
+.stat-num span,.mix-data .swap-el,.mix-price .pv,.mix-price .pv .swap-el,.dev .price,.ep:not(.hl) b,.st-year,.mix-tick.on b{
+  color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(180deg,#C63DB4 4%,#A12C99 38%,#84207F 70%,#6A1668 100%);-webkit-background-clip:text;background-clip:text}
+.mix-price .pv,.mix-price .pv .swap-el,.dev .price{background-image:linear-gradient(180deg,#D43A9E 4%,#A01775 44%,#7E115C 100%)}
+/* C on the bands: a solid white figure, a thin bright edge above, a thin dark edge under. 1 px each, nothing wider. */
+.g5-num,.g5-unl,.g5-p,.hud-n,.rx-min b,.rx-bar b,.rx-tiles li b,.rx-free,.sv-big b,.ep.hl b,.code-card b,.n87-out{
+  text-shadow:0 -1px 0 rgba(255,214,243,.95),0 1px 0 rgba(44,6,50,.5)}
+/* thin serif prices at small sizes: a hair more ink, for older eyes in the sun */
+.g5-ladder .pr,.mix-tick b,.rx-bar b,.rx-tiles li b,.out-col li small{-webkit-text-stroke:.3px currentColor}
+.dev .price,.ep:not(.hl) b,.mix-tick.on b{-webkit-text-stroke:.3px #8C1F86}
+
+/* ---------- the story on a phone: the years on the rail are buttons (the tour stops there) ---------- */
+.st-play .st-labs b{cursor:pointer;padding:12px 6px;margin:-12px -6px;-webkit-tap-highlight-color:transparent}
+
+/* ---------- tap-to-dial codes ---------- */
+.menu-codes a{display:block;padding:12px 10px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:inherit;text-decoration:none}
+.mq-code{color:#fff;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.45);padding:6px 0;margin:-6px 0}
+.ftr ul a[data-tel],.ftr ul a[data-mail]{color:var(--muted)}
+
+/* ---------- the outlets: a proper list, every row one tap for directions ---------- */
+.out-tip{display:flex;align-items:center;gap:8px;margin-top:14px;font:600 13px/1.3 var(--sans);color:#A01775}
+.out-tip .ico{width:16px;height:16px}
+.out-col ul{column-gap:10px}
+.out-col li{padding:0;border-bottom:0}
+.out-a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:8px 8px 8px 12px;margin-top:8px;border-radius:14px;color:var(--text);text-decoration:none;
+  background:linear-gradient(170deg,#fff,#FAF1FA);border:1px solid rgba(144,44,142,.13);box-shadow:0 12px 22px -18px rgba(90,20,88,.5),inset 0 1px 0 #fff;-webkit-tap-highlight-color:transparent;transition:border-color .3s,box-shadow .3s}
+.out-a:active{border-color:rgba(160,23,117,.5);box-shadow:0 6px 14px -10px rgba(160,23,117,.6),inset 0 1px 0 #fff}
+.out-n{font:600 14px/1.25 var(--sans);min-width:0}
+.out-n small{display:block;margin-top:2px;font:500 11.5px/1.2 var(--sans);color:var(--dim)}
+.out-go{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;background:radial-gradient(circle at 35% 30%,#FF9A4D,#E0457E 55%,#A01775);box-shadow:0 6px 12px -6px rgba(160,23,117,.8),inset 0 1px 0 rgba(255,255,255,.45)}
+.out-go .ico{width:15px;height:15px}
+@media (min-width:960px){.out-a{min-height:46px}}
+
+/* ===== 1206u THE SITE TELLS YOU WHAT TO DO (assets/affordance.js): its fingertip, rings and words in Signal Light ===== */
+:root{--afd-color:#fff;--afd-glow:rgba(242,107,196,.6);--afd-size:40px;--afd-font:var(--sans)}
+:root .afd-dot{border-color:rgba(255,255,255,.95);background:radial-gradient(circle,#fff 0 15%,#FFD3F0 16% 27%,rgba(242,107,196,.55) 28% 42%,rgba(243,129,48,.26) 43% 56%,rgba(243,129,48,0) 68%);box-shadow:0 0 0 1px rgba(160,23,117,.34),0 0 20px rgba(242,107,196,.8),0 0 40px rgba(243,129,48,.4),inset 0 0 10px rgba(255,255,255,.6)}
+:root .afd-dot::after{border-color:#FFB37A}
+:root .afd-trail{background:radial-gradient(circle,#fff 0 10%,rgba(242,107,196,.6) 11% 26%,rgba(243,129,48,.22) 27% 40%,transparent 54%)}
+:root .afd-label{font:700 10.5px/1 var(--sans);letter-spacing:.22em;color:#fff;text-shadow:0 1px 8px rgba(70,8,76,.55)}
+:root .afd-pulse{box-shadow:0 0 0 1.5px rgba(255,255,255,.95),0 0 20px rgba(242,107,196,.7)}
+/* on the white sections the light is the magenta of the key words */
+.sec .afd-label,.outlets .out-list .afd-label{color:#A01775;text-shadow:0 0 6px #fff,0 0 12px #fff}
+.sec .afd-pulse,.out-list .afd-pulse{box-shadow:0 0 0 1.5px rgba(176,42,147,.8),0 0 18px rgba(242,107,196,.55),0 0 30px rgba(243,129,48,.22)}
+.afm .afd-label{color:#fff;text-shadow:0 1px 8px rgba(70,8,76,.55)}
+.afm .afd-pulse,.rx .afd-pulse{box-shadow:0 0 0 1.5px rgba(255,255,255,.95),0 0 20px rgba(255,190,235,.75)}
+.out-tip{transform-origin:0 50%}
+.out-tip.af-on{animation:afTip 1.6s cubic-bezier(.2,.7,.2,1) 1}
+.out-tip.af-on .ico{animation:afTipI 1.6s cubic-bezier(.2,.7,.2,1) 1}
+@keyframes afTip{0%,100%{transform:none}28%{transform:scale(1.06)}}
+@keyframes afTipI{0%,100%{transform:none;color:inherit}28%{transform:translateY(-3px) scale(1.2);color:#F38130}}
+/* the 5G arc is a control: a light at its tip to hold, a sideways drag is the gauge's and an up-down swipe stays the page's */
+.g5-meter{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.g5-meter.is-drag{cursor:grabbing}
+.gauge-knob .k2{fill:#fff;stroke:rgba(160,23,117,.35);stroke-width:.6}
+.gauge-knob .k1{transform-box:fill-box;transform-origin:50% 50%;animation:afKnob 2.6s ease-in-out infinite}
+.g5-meter.is-drag .gauge-knob .k1{animation:none;transform:scale(1.35)}
+.offscr .gauge-knob .k1,.rm .gauge-knob .k1{animation:none}
+@keyframes afKnob{0%,100%{transform:scale(.82);opacity:.8}50%{transform:scale(1.18);opacity:1}}
+/* a pinned scene fills the screen: a small light says the page goes on (phones) */
+.af-more{position:fixed;right:14px;bottom:calc(var(--dockh,58px) + 14px);z-index:54;display:flex;align-items:center;gap:10px;height:36px;padding:0 15px 0 13px;border:1px solid rgba(255,255,255,.9);border-radius:999px;background:rgba(255,255,255,.93);color:#7A1F7A;font:700 10px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 12px 24px -14px rgba(70,8,76,.7),0 0 0 1px rgba(160,23,117,.1);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1),visibility 0s .6s}
+.af-more.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.af-more i{position:relative;flex:none;width:2px;height:18px;border-radius:2px;background:linear-gradient(#902C8E,rgba(144,44,142,.1))}
+.af-more i::after{content:"";position:absolute;left:-3px;top:-2px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff 0 20%,#F26BC4 34%,#F38130 78%);box-shadow:0 0 8px rgba(242,107,196,.8);opacity:0}
+.af-more.on i::after{animation:afMore 1.7s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes afMore{0%{transform:translateY(-3px);opacity:0}22%{opacity:1}78%{opacity:1}100%{transform:translateY(15px);opacity:0}}
+@media (min-width:960px){.af-more{display:none}}
+
+/* ===== 1206v: COVERAGE BLOOMS (hero) + AMIE IN THE NETWORK (help) ===== */
+.hx-hint{display:flex;align-items:center;gap:.55em;margin:.55rem 0 0;font-size:.82rem;letter-spacing:.01em;color:#8e2a86;opacity:.92}
+.hx-hint i{width:9px;height:9px;border-radius:50%;background:#e0218a;box-shadow:0 0 0 0 rgba(224,33,138,.55);animation:hhPulse 1.8s ease-out infinite;flex:none}
+.hx-hint .hh-m{display:none}
+@media (hover:hover) and (pointer:fine){.hx-hint .hh-t{display:none}.hx-hint .hh-m{display:inline}}
+html.hx-felt .hx-hint i{animation:none;background:#f3812f}
+@keyframes hhPulse{0%{box-shadow:0 0 0 0 rgba(224,33,138,.55)}100%{box-shadow:0 0 0 12px rgba(224,33,138,0)}}
+.amie-wrap.ad-on{min-height:min(660px,150vw)}
+.amie-wrap .ad-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:pan-y;transition:opacity .45s ease;cursor:pointer}
+.amie-wrap.ad-on .phone{opacity:0;transform:scale(.82);transition:opacity .55s ease .1s,transform .8s cubic-bezier(.2,.9,.25,1) .05s}
+.amie-wrap.ad-on.ad-done .phone{opacity:1;transform:none}
+.amie-wrap.ad-done .ad-canvas{opacity:0;pointer-events:none}
+.amie-wrap .ad-cap{position:absolute;left:0;right:0;bottom:6px;z-index:3;margin:0;text-align:center;font-size:.8rem;color:#6d2a6a;transition:opacity .4s}
+.amie-wrap .ad-cap b{color:#c2187f}
+.amie-wrap.ad-done .ad-cap{opacity:0}
+.amie-wrap .ad-replay{position:absolute;left:50%;bottom:-6px;z-index:3;transform:translateX(-50%);opacity:0;pointer-events:none;border:1px solid rgba(144,44,142,.35);background:#fff;color:#902c8e;border-radius:999px;padding:.45em 1em;font:600 .78rem/1 inherit;transition:opacity .4s .6s;white-space:nowrap}
+.amie-wrap.ad-done .ad-replay{opacity:1;pointer-events:auto}
+.amie-wrap.ad-done .illus-tag{opacity:1}
+.amie-wrap.ad-on:not(.ad-done) .illus-tag{opacity:0}

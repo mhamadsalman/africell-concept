@@ -1,0 +1,37 @@
+/* Africell concept - THE PAGE PLAYS ITSELF (1207a). Loaded last. */
+/* three.js late on a slow network: the drawn poster + 2D map hold the hero instead of an empty stage */
+.hx-wait3:not(.hx-live) .hx-fallback{opacity:1}
+/* the 5G stage fits the screen the phone really shows (Safari's bars in): the headline is never cut */
+.is-touch .g5-stage{height:100svh;min-height:520px}
+.is-touch .g5-meter{--gs:min(64vw,31svh,560px)}
+@media (max-height:740px){.is-touch .g5-head .h2{font-size:clamp(30px,8.2vw,42px);margin-top:8px}.is-touch .g5-inner{gap:8px;padding-bottom:30px}.is-touch .g5-meter{--gs:min(58vw,29svh,560px);margin-top:26px}.is-touch .g5-ladder button{padding-top:9px;padding-bottom:9px}}
+/* THE SCROLL CUE in the look's own dots: a column of light dots with ONE lamp falling through it, "Scroll" in small caps.
+   Phones: on the first screen once the opening has landed, and on any pinned screen where the page could look ended. */
+.af-more{height:auto;min-height:44px;padding:9px 15px 9px 12px;gap:11px;border-color:rgba(255,255,255,.95);background:rgba(255,255,255,.9);-webkit-backdrop-filter:saturate(1.4) blur(8px);backdrop-filter:saturate(1.4) blur(8px)}
+.af-more i{width:7px;height:30px;border-radius:0;background:radial-gradient(circle,rgba(144,44,142,.5) 0 1.4px,rgba(144,44,142,0) 2px) 50% 0/7px 7.5px repeat-y}
+.af-more i::after{left:0;top:0;width:7px;height:7px;background:radial-gradient(circle,#fff 0 22%,#F26BC4 40%,#F38130 80%);box-shadow:0 0 6px 1px rgba(242,107,196,.75),0 0 14px rgba(243,129,48,.45)}
+.af-more.on i::after{animation:afFall 1.6s cubic-bezier(.5,0,.6,1) infinite}
+.af-more.af-hero{right:50%;transform:translate(50%,10px);bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.af-more.af-hero.on{transform:translate(50%,0)}
+@keyframes afFall{0%{transform:translateY(-4px);opacity:0}18%{opacity:1}80%{opacity:1}100%{transform:translateY(25px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.af-more.on i::after{animation:none;opacity:1;transform:translateY(11px)}}
+/* MEET AMIE (moved up, 1207a): phone order = the words, Amie gathering out of the dots, then the WhatsApp card */
+.amie-sec .help-grid{grid-template-areas:"copy" "vis" "cta";gap:28px}
+.amie-sec .amie-copy{grid-area:copy}.amie-sec .amie-wrap{grid-area:vis}.amie-sec .amie-cta{grid-area:cta}
+.amie-sec .amie-lede{margin-top:16px;max-width:34em;color:var(--muted)}
+.amie-sec .amie{margin-top:0}
+@media (min-width:960px){.amie-sec .help-grid{grid-template-columns:1.05fr .95fr;grid-template-areas:"copy vis" "cta vis";align-items:start;row-gap:34px}
+  .amie-sec .amie-copy{align-self:end}}
+/* site_check fixes (1207a): a thumb-sized logo link; small type stays crisp; the new neighbours meet soft */
+.hdr .brand{min-height:44px}
+.mifi .scr b{text-shadow:none}
+.ex-plan-gb span,.ex-plan-gb small,.ex-plan-gb em{text-shadow:none}
+.esim{background:linear-gradient(180deg,var(--bg2) 0,var(--bg2) calc(100% - 180px),var(--bg) 100%)}
+@media (max-width:959px){.numbers{padding-top:76px}}
+/* phone order (1207a): the words lead, the picture follows the headline (a photo flush under the section above read as a hard seam) */
+@media (max-width:959px){
+  .numbers-grid{display:flex;flex-direction:column;gap:0}.numbers-copy{display:contents}
+  .numbers-copy>*{order:1}.numbers-copy>.eyebrow,.numbers-copy>.h2{order:0}.numbers-photo{order:0;margin:8px 0 4px}
+  .bundles-grid{display:flex;flex-direction:column;gap:0}.bundles-panel{display:contents}
+  .bundles-panel>*{order:2}.bundles-panel>.eyebrow,.bundles-panel>.h2{order:0}.bundles-photo{order:1;margin:8px 0 6px}
+}

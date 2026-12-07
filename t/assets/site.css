@@ -89,7 +89,7 @@ a.code,a.num,a.code-card,a.help-big{color:inherit;text-decoration:none}
 @media (min-width:1400px){.concept-tag{left:22px}}
 .cursor-light{position:fixed;left:0;top:0;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;pointer-events:none;z-index:3;background:radial-gradient(closest-side,rgba(223,138,219,.13),rgba(223,138,219,.05) 50%,transparent);mix-blend-mode:screen;opacity:0;transition:opacity .8s;display:none}
 .cursor-light.on{opacity:1}
-.grain{position:fixed;inset:0;z-index:90;pointer-events:none;background:url(img/grain.png) repeat;opacity:.05;display:none}
+.grain{position:fixed;inset:0;z-index:90;pointer-events:none;background:url(img/grain.webp) repeat;opacity:.05;display:none}
 @media (min-width:1100px) and (hover:hover) and (pointer:fine){.cursor-light,.grain{display:block}}
 
 /* ---------- header ---------- */
@@ -155,7 +155,7 @@ a.code,a.num,a.code-card,a.help-big{color:inherit;text-decoration:none}
   background:repeating-conic-gradient(from 0deg,rgba(160,23,117,.06) 0deg 1.4deg,rgba(160,23,117,0) 1.4deg 7deg);
   -webkit-mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.5) 47.143%,transparent 98.571%);mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.5) 47.143%,transparent 98.571%);
   animation:hxSpin 140s linear infinite;will-change:transform}
-.hx-bg::after{content:"";position:absolute;inset:0;background:url(img/grain.png) repeat;opacity:.05;mix-blend-mode:multiply}
+.hx-bg::after{content:"";position:absolute;inset:0;background:url(img/grain.webp) repeat;opacity:.05;mix-blend-mode:multiply}
 @keyframes hxDrift{to{transform:translate3d(6vmax,4vmax,0) scale(1.12)}}
 @keyframes hxSpin{to{transform:rotate(360deg)}}
 
@@ -258,7 +258,7 @@ html:not(.js) .hero-title .l3 em{color:#A01775}
    hero3d.js adds .hx-touch on touch screens (and .hx-sda where the compositor can run scroll-driven CSS). Nothing here changes
    what is seen: the sunburst is drawn at its visible size (.hx-rays above), the grain is the multiply result as a plain image,
    the two pulses are the same rings as transform/opacity instead of box-shadow, the text and the stage keep their own layers. ===== */
-.hx-touch .hx-bg::after{background-image:url(img/grain-m.png);mix-blend-mode:normal}
+.hx-touch .hx-bg::after{background-image:url(img/grain-m.webp);mix-blend-mode:normal}
 .hx-touch .hx-eyebrow .pulse{position:relative;animation:none}
 .hx-touch .hx-eyebrow .pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:#F38130;opacity:0;animation:hxPulseT 2.4s infinite}
 @keyframes hxPulseT{0%{transform:scale(1);opacity:.55}70%{transform:scale(3.857);opacity:0}100%{transform:scale(1);opacity:0}}
@@ -385,7 +385,7 @@ html:not(.js) .hero-title .l3 em{color:#A01775}
 /* ---------- 03 5G pinned scene ---------- */
 .g5{position:relative;background:var(--bg)}
 .g5-stage{position:relative;height:100vh;min-height:600px;overflow:hidden;isolation:isolate}
-.g5-bg{position:absolute;inset:0;z-index:-1;background:#06020A url(video/particle-wave-poster.jpg) 50% 60%/cover no-repeat}
+.g5-bg{position:absolute;inset:0;z-index:-1;background:#06020A url(video/particle-wave-poster.webp) 50% 60%/cover no-repeat}
 .g5-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 .g5-bg,.g5-bg video{filter:sepia(1) hue-rotate(250deg) saturate(3.4) brightness(.78)}
 .g5-bg video{filter:none}
@@ -768,7 +768,7 @@ html:not(.js) .river-prog{display:none}
 
 /* ---------- footer ---------- */
 .ftr{position:relative;overflow:hidden;isolation:isolate;padding:110px 0 110px;border-top:1px solid var(--line)}
-.ftr-bg{position:absolute;inset:0;z-index:-1;background:#05020A url(video/nebula-river-poster.jpg) 50% 50%/cover no-repeat}
+.ftr-bg{position:absolute;inset:0;z-index:-1;background:#05020A url(video/nebula-river-poster.webp) 50% 50%/cover no-repeat}
 .ftr-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ftr-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 0%,rgba(13,4,19,.78) 40%,rgba(13,4,19,.9) 100%)}
 .ftr-mark{display:block;text-align:center;font:800 clamp(92px,25vw,400px)/.86 var(--sans);letter-spacing:-.065em;color:transparent;background:linear-gradient(180deg,rgba(243,216,241,.34) 0%,rgba(223,138,219,.12) 62%,rgba(223,138,219,0) 100%);-webkit-background-clip:text;background-clip:text;user-select:none;margin:0 0 6px;padding-bottom:.04em}
@@ -995,7 +995,7 @@ html:not(.js) .river-prog{display:none}
 
 /* footer: deep brand purple with the nebula screened in */
 .ftr{border-top:0;background:#5E1A5E}
-.ftr-bg{background:url(video/nebula-river-poster.jpg) 50% 50%/cover no-repeat,linear-gradient(160deg,#6E1D6D,#902C8E 55%,#A01775);background-blend-mode:screen}
+.ftr-bg{background:url(video/nebula-river-poster.webp) 50% 50%/cover no-repeat,linear-gradient(160deg,#6E1D6D,#902C8E 55%,#A01775);background-blend-mode:screen}
 .ftr-bg video{mix-blend-mode:screen;opacity:.7}
 .ftr-bg::after{background:linear-gradient(180deg,rgba(110,29,109,.55) 0%,rgba(110,29,109,.62) 40%,rgba(80,18,80,.82) 100%)}
 .ftr-logo img{opacity:1}
@@ -1127,7 +1127,7 @@ html:not(.js) .river-prog{display:none}
   background:radial-gradient(120% 80% at 100% 0%,rgba(243,129,48,.42),transparent 55%),radial-gradient(90% 70% at 0% 100%,rgba(255,150,220,.28),transparent 60%),linear-gradient(140deg,#A01775 0%,#962274 45%,#902C8E 100%);
   box-shadow:0 40px 80px -40px rgba(90,20,88,.75),inset 0 1px 0 rgba(255,255,255,.25);
   --text:#fff;--hi:#fff;--muted:rgba(255,244,252,.9);--dim:rgba(255,236,250,.78)}
-.finder::before{content:"";position:absolute;inset:0;z-index:-1;background:url(img/grain.png) repeat;opacity:.06;mix-blend-mode:overlay}
+.finder::before{content:"";position:absolute;inset:0;z-index:-1;background:url(img/grain.webp) repeat;opacity:.06;mix-blend-mode:overlay}
 @media (min-width:760px){.finder{padding:44px 44px 30px;margin-top:84px}}
 @media (min-width:1100px){.finder{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start;padding:52px 56px 36px}.fd-note{grid-column:1/-1}}
 .fd-k{display:flex;align-items:center;gap:10px;font:700 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#FFD6F3}

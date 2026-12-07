@@ -44,7 +44,9 @@
       bundles: { el: '#bundles',   demo: [[2, 'whoosh'], [4, 'tick'], [5, 'tick'], [7, 'tap'], [9, 'chime']] },
       money:   { el: '#afrimoney', demo: [[2, 'whoosh'], [4, 'land'], [8, 'land']] },
       story:   { el: '#story',     demo: [[2, 'whoosh'], [5, 'tick'], [8, 'tick']] },
-      help:    { el: '#help',      demo: [[2, 'whoosh'], [3.5, 'typing'], [4.6, 'msg'], [6, 'tap'], [6.8, 'sent'], [8, 'typing'], [9.2, 'done']] },
+      esim:    { el: '#esim',      demo: [[2, 'whoosh'], [4, 'tick'], [5.5, 'tick'], [7, 'chime']] },
+      care:    { el: '#help',      demo: [[2, 'whoosh'], [6, 'tap']] },
+      help:    { el: '#amie',      demo: [[2, 'whoosh'], [3.5, 'typing'], [4.6, 'msg'], [6, 'tap'], [6.8, 'sent'], [8, 'typing'], [9.2, 'done']] },
       footer:  { el: '.ftr',       demo: [[2, 'swell'], [8, 'tap']] }
     },
     sounds: {
