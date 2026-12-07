@@ -1660,3 +1660,20 @@ html:not(.js) .river-prog{display:none}
 .amie.amie-nopic{grid-template-columns:1fr}
 .amie-nopic .amie-num{font:700 clamp(26px,7.4vw,34px)/1.1 var(--sans);letter-spacing:.01em;color:var(--purple);font-variant-numeric:tabular-nums}
 .amie-nopic .amie-n{font:600 15px/1.2 var(--sans);color:var(--ink)}
+
+/* ===== 1207c MotionSites lifts (Ledgely / WISA / VERTX) ===== */
+/* Ledgely lit device edge: orange top-left, purple top-right, 1px, fading down. Static = no heat. */
+.phone{border:1.5px solid transparent;background:
+  linear-gradient(145deg,#3a3042 0%,#120d17 38%,#0a070d 70%,#2a2131 100%) padding-box,
+  radial-gradient(70% 45% at 0 0,#F38130 0%,rgba(243,129,48,.35) 45%,transparent 75%) border-box,
+  radial-gradient(75% 45% at 100% 0,#C448BE 0%,rgba(196,72,190,.35) 45%,transparent 75%) border-box,
+  linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.06)) border-box}
+/* Tap feedback a phone can feel: press-in + the sheen fires on touch (hover never happens on a phone) */
+.btn{transition:box-shadow .4s var(--ease),background-color .4s,border-color .4s,transform .16s ease}
+.btn:active{transform:scale(.965)}
+.btn-primary:active::after{transform:translateX(130%);transition-duration:.6s}
+/* WISA arrow fly-through: the arrow leaves right and returns from the left, on hover and on press */
+.btn .ico{transition:none}
+@keyframes icoFly{0%{transform:none}45%{transform:translateX(160%);opacity:0}46%{transform:translateX(-160%);opacity:0}100%{transform:none;opacity:1}}
+.btn:hover .ico,.btn:active .ico{animation:icoFly .5s cubic-bezier(.4,0,.2,1)}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}.btn:hover .ico,.btn:active .ico{animation:none}}
