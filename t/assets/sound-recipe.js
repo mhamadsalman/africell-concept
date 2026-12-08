@@ -16,8 +16,10 @@
     master: -23,                                             // dB (the old LIVE_GAIN .22 was -13.2)
     bus: { amb: 0, music: 0, ui: 0, accent: 0 },             // dB per bus (amb and music are empty: no bed, no music)
     sound: {                                                 // dB per sound, on top of its bus
-      hello: -3, whoosh: 3, chime: -5, land: 0, msg: -4, sent: -3, done: -5, swell: 2,     // accent bus: the moments
+      hello: 4, whoosh: 6, chime: -5, land: 0, msg: -4, sent: -3, done: -5, swell: 2,     // accent bus: the moments
       peak: -2, step: 2,                                                              // 1207b: the bundle climb + its peak
+      // 1207f: hello -3 -> +4 and whoosh 3 -> 6: the first swipe must be HEARD on a phone speaker (1207a's first-scroll sound was
+      // the +9 whoosh; 1207d cut it to +3 behind a speed gate and the first scroll went silent)
       tap: 3, tick: 9, typing: 3                                                      // ui bus: the small touches
     }
   };

@@ -14,6 +14,7 @@
   var PAL = {
     light: { cols: ['144,44,142', '160,23,117', '243,129,48', '196,96,190', '243,129,48'], blend: 'source-over', core: false, amax: .8 },
     logo: { cols: ['144,44,142', '160,23,117', '243,129,48', '200,90,190'], blend: 'source-over' },
+    seam: { cols: ['243,129,48', '160,23,117', '255,150,70', '226,72,170', '255,190,120'], blend: 'source-over', core: false, amax: .95 },
     band: { cols: ['255,236,250', '255,196,241', '255,178,112', '232,190,255'], blend: 'lighter', core: true, amax: .95 }
   };
   var SPR = {};
@@ -55,7 +56,7 @@
     };
     L.resize();
     if ('ResizeObserver' in W) new ResizeObserver(L.resize).observe(cv); else W.addEventListener('resize', L.resize);
-    if ('IntersectionObserver' in W) new IntersectionObserver(function (e) { L.vis = e[0].isIntersecting; if (L.vis) { if (!L.warm) { L.warm = 1; L.prewarm(); } wake(); } }, { rootMargin: '60px 0px' }).observe(cv);
+    if ('IntersectionObserver' in W) new IntersectionObserver(function (e) { L.vis = e[0].isIntersecting; if (L.vis) { if (!L.warm) { L.warm = 1; L.prewarm(); } wake(); } }, { rootMargin: '360px 0px' }).observe(cv);
     else L.vis = true;
   }
   // the logo's own pixels become the spawn points, so the sparks rise out of the letters
@@ -122,13 +123,20 @@
     if (draw) { ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   };
   Layer.prototype.prewarm = function () { for (var k = 0; k < 75; k++) this.step(1 / 30, false); };
+  // HEAT (1207): ambient sparks - 30 fps on phones (AFHeat in afscroll.js), nothing scheduled while the tab is hidden,
+  // late frames feed the thermal guard, and a guard step lowers the canvas pixel ratio
+  var HT = W.AFHeat;
   function frame(now) {
-    raf = 0; var dt = M.min(.05, last ? (now - last) / 1000 : .016); last = now; T += dt;
+    raf = 0; if (d.hidden) { last = 0; return; }
+    if (HT && last) HT.tick(now - last, HT.cap ? 1000 / HT.cap : 16.7);
+    var dt = M.min(.05, last ? (now - last) / 1000 : .016); last = now; T += dt;
     var any = false;
     for (var i = 0; i < layers.length; i++) { var L = layers[i]; if (!L.vis) continue; any = true; L.step(dt, true); }
-    if (any) raf = requestAnimationFrame(frame); else last = 0;
+    if (any) raf = HT ? HT.next(frame, true) : requestAnimationFrame(frame); else last = 0;
   }
-  function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+  function wake() { if (!raf && !d.hidden) raf = requestAnimationFrame(frame); }
+  d.addEventListener('visibilitychange', function () { if (!d.hidden) wake(); });
+  W.addEventListener('afheat', function () { if (DPR > 1) { DPR = M.max(1, DPR * .8); layers.forEach(function (L) { L.resize(); }); } });
   var API = {
     add: function (cv, o) { if (!cv || !cv.getContext) return null; var L = new Layer(cv, o || {}); layers.push(L); return L; },
     relayout: function () { layers.forEach(function (L) { L.pts = null; }); }
@@ -147,7 +155,7 @@
     Array.prototype.forEach.call(d.querySelectorAll('canvas[data-dust]'), function (cv) {
       var kind = cv.getAttribute('data-dust');
       API.add(cv, kind === 'seam'
-        ? { mode: 'rise', pal: cv.getAttribute('data-pal') || 'light', rate: 5, speed: 22, life: 4.2, size: .8, max: 70, alpha: .85 }
+        ? { mode: 'rise', pal: cv.getAttribute('data-pal') || 'light', rate: +(cv.getAttribute('data-rate') || 5), speed: 22, life: 4.2, size: +(cv.getAttribute('data-size') || .8), max: +(cv.getAttribute('data-max') || 70), alpha: cv.hasAttribute('data-size') ? 1 : .85 }
         : { mode: 'rise', pal: cv.getAttribute('data-pal') || 'light', rate: +(cv.getAttribute('data-rate') || 9), speed: 30, life: 6.5, size: 1, max: 140, crisp: cv.hasAttribute('data-crisp') });
     });
   }

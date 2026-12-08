@@ -62,3 +62,43 @@
     stat: function () { return { gap: M.round(gap), v: +v.toFixed(2) }; }
   };
 })(window);
+
+/* AFHeat (1207 heat) - ONE place for the phone's heat rules, used by every canvas loop (hero3d, globe, dust).
+   - AFHeat.cap: 30 on touch screens (an ambient loop draws every 2nd vsync), 0 = no cap (desktop).
+     AFHeat.next(fn, ambient): schedule the next frame; ambient + cap = a short timer, then a frame - the phone can idle between.
+   - THERMAL GUARD: loops report each drawn frame (AFHeat.tick(dtMs, targetMs)). If frames run late for 2 s (average > 24 ms
+     at 60 fps, > ~41 ms at 30 fps) the page steps ONE quality tier down (AFQ high > mid > low: lower pixel ratio, fewer dots)
+     and fires 'afq' + 'afheat'. Never back up in the same visit. At most 2 steps, 4 s apart, never in the first 3 s.
+   - AFHeat.saveData / AFHeat.reduce: Save-Data and prefers-reduced-motion. */
+(function (W) {
+  'use strict';
+  if (W.AFHeat) return;
+  var n = navigator, mm = function (q) { return !!(W.matchMedia && W.matchMedia(q).matches); };
+  var touch = mm('(hover: none), (pointer: coarse)') || /Android|iPhone|iPad/i.test(n.userAgent);
+  var saveData = !!(n.connection && n.connection.saveData);
+  var H = W.AFHeat = { touch: touch, cap: (touch || saveData) && !/[?&]cap=0/.test(location.search) ? 30 : 0, saveData: saveData,
+    reduce: mm('(prefers-reduced-motion: reduce)'), level: 0 };
+  var TIERS = { low: [1.25, 0.5], mid: [1.5, 0.75], high: [2, 1] }, t0 = performance.now(), lastStep = 0, sum = 0, cnt = 0, winT = 0;
+  H.next = function (fn, ambient) {
+    if (ambient && H.cap) return W.setTimeout(function () { W.requestAnimationFrame(fn); }, 1000 / H.cap - 1000 / 60 - 3);
+    return W.requestAnimationFrame(fn);
+  };
+  H.tick = function (dt, target) {
+    var now = performance.now();
+    if (dt > 250 || dt <= 0 || document.hidden || now - t0 < 3000 || H.level >= 2) return;
+    sum += dt - (target || 16.7); cnt++;
+    if (!winT) winT = now;
+    if (now - winT < 2000) return;
+    var late = sum / Math.max(1, cnt); sum = 0; cnt = 0; winT = now;
+    if (late > 7.3 && now - lastStep > 4000) H.step();
+  };
+  H.step = function () {
+    var A = W.AFQ; lastStep = performance.now(); H.level++;
+    if (A && !A.forced && A.tier !== 'low') {
+      var t = A.tier === 'high' ? 'mid' : 'low'; A.tier = t; A.dpr = Math.min(W.devicePixelRatio || 1, TIERS[t][0]); A.k = TIERS[t][1];
+      var c = document.documentElement.classList; c.remove('q-low', 'q-mid', 'q-high'); c.add('q-' + t);
+      try { W.dispatchEvent(new Event('afq')); } catch (e) { /* */ }
+    }
+    try { W.dispatchEvent(new Event('afheat')); } catch (e) { /* */ }
+  };
+})(window);

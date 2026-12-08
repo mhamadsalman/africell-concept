@@ -132,7 +132,18 @@
         if (scrubDone) return;
         const q = Math.max(0, Math.min(1, (yy - (st.start - vh * 0.9)) / (vh * 0.85)));
         if (q !== p && !raf) { p = target = q; render(p); }
-        if (q >= 1) { scrubDone = true; setTimeout(() => { on = true; go(0, 1 / 0.8); setTimeout(() => { el.classList.add('is-yours'); if (o.onDone) o.onDone(); }, 850); }, 700); }
+        /* 1207f (his words: «it should go back to 6000d immediately without hopping back to others in the way back and stay
+           there»): ONE direct move to the first frame - o.rest draws it (no tier in between, no ticks); p is 0 from here on,
+           and scrubDone keeps it there for good (scrolling never moves it again; only a tap or a drag does) */
+        if (q >= 1) {
+          scrubDone = true;
+          setTimeout(() => {
+            on = true;
+            if (o.rest) { if (raf) { cancelAnimationFrame(raf); raf = 0; } p = target = 0; o.rest(0.8); }
+            else go(0, 1 / 0.8);
+            setTimeout(() => { el.classList.add('is-yours'); if (o.onDone) o.onDone(); }, 850);
+          }, 700);
+        }
         return;
       }
       if (!on && yy > st.start - vh * o.enter) { on = true; go(1, 1 / o.dur); }
@@ -1001,10 +1012,10 @@
     const fillAt = p => { for (let i = 1; i < PTS.length; i++) { if (p <= PTS[i][0]) { const a = PTS[i - 1], b = PTS[i]; return a[1] + (b[1] - a[1]) * ((p - a[0]) / (b[0] - a[0])); } } return 1; };
     const tierAt = p => (p < .31 ? 0 : p < .56 ? 1 : p < .81 ? 2 : 3);
     const num = { v: 40 };
-    let cur = 0;
+    let cur = 0, quiet = false, restTw = null;
     const setTier = i => {
       if (i === cur) return;
-      cur = i; sfx('tick');
+      cur = i; if (!quiet) sfx('tick');
       rows.forEach((r, k) => r.classList.toggle('on', k === i));
       swapText(price, T[i].p);
       if (T[i].unl) sec.classList.add('is-unl');
@@ -1015,14 +1026,26 @@
       }
     };
     const knob = $('.gauge-knob', sec);
-    const render = p => {
-      const f = fillAt(p), off = (100 - 100 * f).toFixed(2);
+    const drawArc = f => {
+      const off = (100 - 100 * f).toFixed(2);
       arcs.forEach(el => { el.style.strokeDashoffset = off; });
       if (knob) { const a = (135 + 270 * f) * Math.PI / 180; knob.setAttribute('transform', 'translate(' + (120 + 104 * Math.cos(a)).toFixed(1) + ' ' + (120 + 104 * Math.sin(a)).toFixed(1) + ')'); }
+    };
+    const render = p => {
+      if (restTw) { restTw.kill(); restTw = null; }
+      drawArc(fillAt(p));
       setTier(tierAt(p));
     };
+    /* 1207f: after the climb the gauge goes STRAIGHT home to D6,000 / 40 Mbps - one arc sweep from the top, the plan swaps 3 -> 0
+       in one crossfade, no tier in between, no tick */
+    const rest = secs => {
+      const a = { f: fillAt(1) };
+      quiet = true; setTier(0); quiet = false;
+      if (window.__stall) { drawArc(fillAt(0)); return; }
+      restTw = gsap.to(a, { f: fillAt(0), duration: secs, ease: 'power2.inOut', onUpdate: () => drawArc(a.f), onComplete: () => { restTw = null; } });
+    };
     // touch: the gauge climbs the four speeds on a clock and rests on the last; a tap on a tier sends the clock there (no scrolling)
-    const pl = playScene(sec, () => Math.round(window.innerHeight * 2.6), render, { nopin: true, scrubIn: true, hold: 0, dur: 2.7, back: 0.9, enter: 0.55, leave: 0.9 });
+    const pl = playScene(sec, () => Math.round(window.innerHeight * 2.6), render, { nopin: true, scrubIn: true, rest, hold: 0, dur: 2.7, back: 0.9, enter: 0.55, leave: 0.9 });
     const st = pl.st;
     // tapping a tier jumps the scene to it
     $$('button[data-tier]', sec).forEach(b => b.addEventListener('click', () => {

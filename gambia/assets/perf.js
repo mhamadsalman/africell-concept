@@ -1,7 +1,7 @@
 /* ?perf=1 - a tiny meter so a real phone can report what it really does. Never loaded without the parameter.
    Line 1: build · frames per second now · the worst frame of the last 2 seconds.
    Line 2: the last scroll through the hero (the first screen): frames per second, worst frame, share of slow frames.
-   Line 3: the device (pixel ratio, the 3D canvas, switches). Screenshot it after scrolling the hero away. */
+   Line 3: the device (pixel ratio, the 3D canvas, switches). Line 4: quality tier, thermal-guard steps taken (AFHeat), fps cap. Screenshot it after scrolling the hero away. */
 (function (W) {
   'use strict';
   var d = document, b = d.querySelector('meta[name="build"]'), build = b ? b.content : '?';
@@ -33,6 +33,7 @@
         var txt = 'build ' + build + '  ' + n + ' fps  worst ' + Math.round(worst) + ' ms' + (n > 24 && n < 36 ? '  (30 = Low Power Mode?)' : '') +
           '\nhero scroll: ' + (lastRun || 'scroll the first screen away') +
           '\ndpr ' + (W.devicePixelRatio || 1) + '  ' + (s ? 'gl ' + s.gl + ' aa' + s.aa + ' sda' + s.sda : (r.contains('hx-static') ? '3d off (still picture)' : '3d ...')) + '  ' + W.innerWidth + 'x' + W.innerHeight +
+          '\nq ' + (W.AFQ ? W.AFQ.tier : '-') + '  heat step ' + (W.AFHeat ? W.AFHeat.level + '  cap ' + (W.AFHeat.cap || 'off') : '-') +
           (W.AfScroll ? '\nscroll reports every ' + (gapMax || '-') + ' ms at most (last glide)' : '');
         if (txt !== shown) { shown = txt; box.textContent = txt; }
       }

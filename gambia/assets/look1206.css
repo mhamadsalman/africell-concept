@@ -12,8 +12,8 @@
 :root{
   --sl-arcs-r:radial-gradient(circle at 100% 0,transparent 0 148px,rgba(160,23,117,.10) 149px 150.5px,transparent 151.5px 238px,rgba(160,23,117,.075) 239px 240.5px,transparent 241.5px 338px,rgba(160,23,117,.05) 339px 340.5px,transparent 341.5px);
   --sl-arcs-l:radial-gradient(circle at 0 100%,transparent 0 148px,rgba(144,44,142,.09) 149px 150.5px,transparent 151.5px 238px,rgba(144,44,142,.065) 239px 240.5px,transparent 241.5px 338px,rgba(144,44,142,.045) 339px 340.5px,transparent 341.5px);
-  --sl-pool-r:radial-gradient(70% 420px at 100% 0,rgba(242,107,196,.13),rgba(242,107,196,0) 70%);
-  --sl-pool-l:radial-gradient(80% 460px at 0 100%,rgba(243,129,48,.075),rgba(243,129,48,0) 70%);
+  --sl-pool-r:radial-gradient(70% 40% at 100% 45%,rgba(242,107,196,.13),rgba(242,107,196,0));  /* 1207e: the pool fades out inside its tile - centred on the tile edge it cut a hard slab edge (SEAM) */
+  --sl-pool-l:radial-gradient(80% 40% at 0 55%,rgba(243,129,48,.075),rgba(243,129,48,0));
   --sl-lilac:linear-gradient(180deg,#fff 0,#FCF7FC 90px,#FBF5FB 220px,#FBF5FB calc(100% - 220px),#FCF7FC calc(100% - 90px),#fff 100%);
   --sl-white:linear-gradient(180deg,#fff,#fff);
 }
@@ -173,3 +173,17 @@ html.hx-felt .hx-hint i{animation:none;background:#f3812f}
 .amie-wrap.ad-done .ad-replay{opacity:1;pointer-events:auto}
 .amie-wrap.ad-done .illus-tag{opacity:1}
 .amie-wrap.ad-on:not(.ad-done) .illus-tag{opacity:0}
+
+/* ===== 1207b (phone first): NO USELESS SPACE + the Afrimoney arrival =====
+   numbers / amie / help are no longer followed by a band, so they lose the 190px mist room; the two sections that still sit above
+   a band (bundles -> Afrimoney, devices -> outlets) keep a shorter one under a shorter mist. The Afrimoney globe comes FIRST. */
+@media (max-width:759px){
+  .numbers,.help{padding-bottom:40px}
+  .bundles,.rates,.csr{padding-top:56px}
+  .bundles,.devices{padding-bottom:112px}
+  .sm-in::before{height:124px}
+  .dev-stage{height:200px}
+  .seam-afm canvas{height:150px}
+  .afm{padding-top:24px}
+  .afm .phone-wrap{order:-1;padding-top:168px}
+}

@@ -550,7 +550,9 @@
           var lastE = -9, io2 = new IntersectionObserver(function (es) {
             es.forEach(function (e) {
               if (!e.isIntersecting || !S.on) return;
-              var t = performance.now() / 1000; if (t - lastE < (it.gap || 1.6) || v > (it.maxSpeed || 2500)) return;
+              // 1207f: the FIRST arrival always sounds, even inside the first swipe's glide (the speed gate skipped it: the first
+              // scroll was silent on his iPhone - only the soft hello was left); the speed gate holds from the second on
+              var t = performance.now() / 1000; if (t - lastE < (it.gap || 1.6) || ((it._n || 0) > 0 && v > (it.maxSpeed || 2500))) return;
               // 1207d SMART ENTER: once = each section only on its first arrival; down = never on the way back up;
               // max = a few per visit, then silence (the ear has learned the page); each play a little softer than the last
               var y = W.scrollY || 0, up = y < (it._y || 0); it._y = y;
