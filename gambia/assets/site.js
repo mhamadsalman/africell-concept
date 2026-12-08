@@ -159,6 +159,61 @@
     const goFollow = (t, secs) => { const y = st.start - window.innerHeight * o.from + t * window.innerHeight * o.span; if (lenis) lenis.scrollTo(y, { duration: secs ? secs + 0.5 : 1 }); else window.scrollTo({ top: y, behavior: 'smooth' }); };
     return { st, go: o.follow ? goFollow : (t, secs) => { scrubDone = true; on = true; go(t, Math.max(Math.abs(t - p) / (secs || 0.7), 0.05)); }, at: () => p, done: () => scrubDone && !raf && el.classList.contains('is-yours') };
   };
+  /* 1207g ARRIVE (09 river, 13 story - his «I arrived at 09 and found it all the way up ?! Cant go back also by scrolling left»,
+     «13 was too fast also and could not go back»): NO PIN, NO HOLD and NOT tied to the vertical scroll (a scene drawn from the
+     scroll with no pin is finished before it is fully on screen). When the section is ~60% on screen a CLOCK plays it ONCE from its
+     first frame (o.dur seconds); a horizontal swipe on o.surf scrubs it finger-following (o.px = pixels for the whole travel) or
+     steps it (o.steps / o.cur / o.at); a drag stops the clock. Vertical swipes stay the page's (touch-action: pan-y, the direction
+     is decided from the first 8 px). Touch only - desktop keeps its scrubbed pin. */
+  const arriveScene = (sec, surf, render, o) => {
+    let p = 0, target = 0, rate = 1, raf = 0, lastT = 0, played = false;
+    const tick = now => {
+      raf = 0; const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
+      const step = rate * dt; p = Math.abs(target - p) <= step ? target : p + Math.sign(target - p) * step; render(p);
+      if (p !== target) raf = requestAnimationFrame(tick);
+    };
+    const go = (t, secs) => {
+      target = t; rate = Math.max(Math.abs(t - p) / Math.max(secs, 0.05), 0.05);
+      if (reduce || window.__stall || window.__vtStill) { p = t; render(p); return; }
+      if (!raf && p !== target) { lastT = performance.now(); raf = requestAnimationFrame(tick); }
+    };
+    const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; target = p; };
+    const check = () => {
+      if (played) return;
+      const r = sec.getBoundingClientRect(), vh = window.innerHeight, vis = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      if (vis / Math.min(r.height || 1, vh) >= (o.seen || 0.6)) { played = true; sec.classList.add('is-played'); go(1, o.dur * (1 - p)); }
+    };
+    scrubbers.push(check); window.addEventListener('scroll', check, { passive: true }); setTimeout(check, 300);
+    surf.style.touchAction = 'pan-y';
+    let id = null, x0 = 0, y0 = 0, p0 = 0, dir = 0, lx = 0, lt = 0, v = 0;
+    surf.addEventListener('pointerdown', e => { if (e.button > 0) return; id = e.pointerId; x0 = lx = e.clientX; y0 = e.clientY; dir = 0; v = 0; lt = performance.now(); }, { passive: true });
+    surf.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (!dir) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        dir = Math.abs(dx) > Math.abs(dy) ? 1 : -1;
+        if (dir < 0) { id = null; return; }   // vertical: the page's
+        played = true; stop(); p0 = p; x0 = lx = e.clientX; lt = performance.now();
+        try { surf.setPointerCapture(id); } catch (_) {}
+        sec.classList.add('is-drag'); return;
+      }
+      if (o.px) {
+        const now = performance.now(); v = (e.clientX - lx) / Math.max(1, now - lt); lx = e.clientX; lt = now;
+        // the map follows the finger: drag right = the map moves right = back toward the coast
+        p = target = Math.max(0, Math.min(1, p0 - (e.clientX - x0) / o.px())); render(p);
+      }
+    }, { passive: true });
+    const end = e => {
+      if (e.pointerId !== id) return; id = null; if (dir !== 1) return; dir = 0; sec.classList.remove('is-drag');
+      const dx = e.clientX - x0;
+      if (o.px) { if (e.type === 'pointerup' && performance.now() - lt < 90 && Math.abs(v) > 0.25) go(Math.max(0, Math.min(1, p - v * 240 / o.px())), 0.5); }
+      else if (o.steps && Math.abs(dx) > 34) { const k = Math.max(0, Math.min(o.steps - 1, o.cur() + (dx < 0 ? 1 : -1))); go(o.at(k), 0.55); }
+    };
+    surf.addEventListener('pointerup', end); surf.addEventListener('pointercancel', end);
+    render(0);
+    return { go: (t, secs) => { played = true; sec.classList.add('is-played'); go(t, secs || 0.6); }, at: () => p };
+  };
   const scrub = (st, render) => { let lp = -1; scrubbers.push(y => { const p = Math.max(0, Math.min(1, ((y == null ? window.scrollY : y) - st.start) / ((st.end - st.start) || 1))); if (y != null && p === lp) return; lp = p; render(p); }); };
 
   /* ---------------- swap a number / word with a soft roll ---------------- */
@@ -602,8 +657,10 @@
       void back;
     };
     const render = p => { if (fill) fill.style.transform = 'scaleX(' + p.toFixed(4) + ')'; set(Math.min(4, Math.floor(p * 5 * 0.999 + 0.0001))); };
-    // touch (1207e, his «it holds scrolling»): the five chapters follow the page, no hold; a year on the rail scrolls to it
-    const pl = playScene(pin, () => Math.round(window.innerHeight * 1.7), render, { follow: true, from: 0.55, span: 1.25, hold: 0.3, dur: 15, back: 0.9, enter: 0.12, leave: 0.5 });
+    // touch (1207g, his «13 was too fast also and could not go back»): no pin, no hold - on arrival the five chapters play on a
+    // clock (~3 s each) once and rest on Today; a horizontal swipe steps them (left = next, right = previous); a year jumps to it
+    const pl = eased ? arriveScene(sec, pin, render, { dur: 15, steps: 5, cur: () => cur, at: k => k === 4 ? 1 : (k + 0.5) / 5 })
+      : playScene(pin, () => Math.round(window.innerHeight * 1.7), render, { hold: 0.3, dur: 15, back: 0.9, enter: 0.12, leave: 0.5 });
     if (pl.go) { sec.classList.add('st-play'); labs.forEach((b, k) => b.addEventListener('click', () => pl.go((k + 0.5) / 5, 0.5))); }
   }
 
@@ -1214,7 +1271,7 @@
     const stage = $('.river-stage', sec), track = $('.river-track', sec), head = $('#rvHead');
     const lits = $$('.rv-lit, .rv-lit-glow', sec), stEls = $$('.st', sec), prog = $('.river-prog i', sec);
     const hudN = $('#hudN'), hudName = $('#hudName'), hudSub = $('#hudSub');
-    let scale = 1, vw = 1, last = -1;
+    let scale = 1, vw = 1, last = -1, curP = 0;
     const measure = () => { scale = track.getBoundingClientRect().height / D.h; vw = stage.clientWidth; };
     const lut = D.lut;
     const at = x => {
@@ -1226,7 +1283,7 @@
       return { f: a[1] + (b[1] - a[1]) * t, y: a[2] + (b[2] - a[2]) * t };
     };
     const render = p => {
-      const hx = D.x0 + (D.x1 - D.x0) * p;
+      curP = p; const hx = D.x0 + (D.x1 - D.x0) * p;
       track.style.transform = 'translate3d(' + (vw * 0.5 - hx * scale).toFixed(1) + 'px,0,0)';
       const r = at(hx);
       const off = (1000 - 1000 * r.f).toFixed(1);
@@ -1240,12 +1297,16 @@
         const s = D.st[Math.max(0, n - 1)];
         hudN.textContent = String(n).padStart(2, '0');
         hudName.textContent = n ? s[1] : 'The Atlantic coast';
-        hudSub.textContent = n ? (s[2] || s[3]) : 'Scroll to travel the river';
+        hudSub.textContent = n ? (s[2] || s[3]) : (eased ? 'Swipe the map to travel the river' : 'Scroll to travel the river');
       }
     };
     measure();
-    // touch (1207e, his «09 holds scrolling»): the light travels the river WITH the page, coast to Basse, no hold, no auto-scroll
-    playScene($('.river-pin', sec), () => { measure(); return Math.round((D.x1 - D.x0) * scale * 0.62); }, render, { follow: true, from: 0.5, span: 0.85, hold: 0.3, dur: 7, back: 1.1, enter: 0.12, leave: 0.5 }, measure);
+    // touch (1207g, his «I arrived at 09 and found it all the way up ?! Cant go back also by scrolling left»): no pin, no hold -
+    // on arrival the light travels coast to Basse on a 7 s clock, once; a horizontal drag on the map scrubs it both ways
+    if (eased) {
+      arriveScene(sec, $('.river-scroller', sec) || stage, render, { dur: 7, px: () => { measure(); return Math.max(120, (D.x1 - D.x0) * scale); } });
+      window.addEventListener('resize', () => { measure(); render(curP); });
+    } else playScene($('.river-pin', sec), () => { measure(); return Math.round((D.x1 - D.x0) * scale * 0.62); }, render, { hold: 0.3, dur: 7, back: 1.1, enter: 0.12, leave: 0.5 }, measure);
     render(0);
   }
 
