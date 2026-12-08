@@ -43,8 +43,9 @@
   // such animations on the main thread, so there the two styles are written by this script, eased (see the frame)
   var SDA = touch && !/[?&]sda=0/.test(qs) && !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()') && CSS.supports('view-timeline-name: --hx') && !CSS.supports('-webkit-touch-callout: none'));
   if (touch) root.classList.add('hx-touch');
-  // NO HALF STATES (1206t): on touch the exit is played by a clock (see the frame), so the text is written by this script
-  var PLAY = touch && !/[?&]play=0/.test(qs), hxOut = false, twOn = false, twFrom = 0, twTo = 0, twT = 0, twDur = 1, hxV = 0;
+  // 1207e HIS WORD: «the sign should move with the scroll very smoothly» (the 1206t clock exit waited, then jumped). The hero
+  // follows AfScroll's eased y again, every frame, like the old build; the clock exit stays only behind ?play=1
+  var PLAY = touch && /[?&]play=1/.test(qs), hxOut = false, twOn = false, twFrom = 0, twTo = 0, twT = 0, twDur = 1, hxV = 0;
   if (PLAY) SDA = false;
   if (SDA) root.classList.add('hx-sda');
   // the sunburst on touch screens: drawn once into a small canvas, and that one plain texture turns. The CSS version is a conic

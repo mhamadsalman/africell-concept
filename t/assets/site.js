@@ -113,8 +113,19 @@
       if (!raf && p !== target) { lastT = performance.now(); raf = requestAnimationFrame(tick); }
     };
     let st = null;
-    const check = y => {
-      if (!st) return; const yy = y == null ? window.scrollY : y, vh = window.innerHeight;
+    const check = (y, force) => {
+      if (!st) return;
+      // 1207e: a scene that follows the finger takes ONLY AfScroll's eased y (every frame); the raw scroll event's late, stepping
+      // number fought it (one frame eased, the next raw = the judder he felt)
+      if (y == null && !force && (o.follow || o.scrubIn)) return;
+      const yy = y == null ? window.scrollY : y, vh = window.innerHeight;
+      /* 1207e o.follow (river 09, story 13): NO HOLD. The scene is drawn straight from where the page is while it crosses the
+         screen (o.from = screens below the top where it starts, o.span = screens it takes) - the page never stops under the finger */
+      if (o.follow) {
+        const q = Math.max(0, Math.min(1, (yy - (st.start - vh * o.from)) / (vh * o.span)));
+        if (q !== p) { p = target = q; render(p); }
+        return;
+      }
       /* 1207d o.scrubIn (5G): the scene FOLLOWS THE FINGER while it rises into view (AfScroll's eased y = every frame, smooth),
          plays its climb ONCE, then rests back on its first frame and hands over (o.onDone: the hint). No clock, no replays. */
       if (o.scrubIn) {
@@ -128,12 +139,14 @@
       else if (on && yy < st.start - vh * o.leave) { on = false; go(0, 1 / o.back); }
     };
     // 1207b: o.nopin = no sticky hold at all on touch (5G: the old hold felt like the page caught the finger); the clock still plays
-    st = o.nopin ? ScrollTrigger.create({ trigger: el, start: 'top top', end: '+=1', invalidateOnRefresh: true, onRefresh: () => { if (before) before(); check(); render(p); } })
+    st = (o.nopin || o.follow) ? ScrollTrigger.create({ trigger: el, start: 'top top', end: '+=1', invalidateOnRefresh: true, onRefresh: () => { if (before) before(); check(undefined, true); render(p); } })
       : pinScene(el, () => Math.round(window.innerHeight * o.hold), () => { check(); render(p); }, before);
     scrubbers.push(check);
     window.addEventListener('scroll', () => check(), { passive: true });
     el.setAttribute('data-play', '');
-    return { st, go: (t, secs) => { scrubDone = true; on = true; go(t, Math.max(Math.abs(t - p) / (secs || 0.7), 0.05)); }, at: () => p, done: () => scrubDone && !raf && el.classList.contains('is-yours') };
+    // follow mode: a tap moves the PAGE to that frame (the scene keeps following the page, never a second clock against it)
+    const goFollow = (t, secs) => { const y = st.start - window.innerHeight * o.from + t * window.innerHeight * o.span; if (lenis) lenis.scrollTo(y, { duration: secs ? secs + 0.5 : 1 }); else window.scrollTo({ top: y, behavior: 'smooth' }); };
+    return { st, go: o.follow ? goFollow : (t, secs) => { scrubDone = true; on = true; go(t, Math.max(Math.abs(t - p) / (secs || 0.7), 0.05)); }, at: () => p, done: () => scrubDone && !raf && el.classList.contains('is-yours') };
   };
   const scrub = (st, render) => { let lp = -1; scrubbers.push(y => { const p = Math.max(0, Math.min(1, ((y == null ? window.scrollY : y) - st.start) / ((st.end - st.start) || 1))); if (y != null && p === lp) return; lp = p; render(p); }); };
 
@@ -578,8 +591,8 @@
       void back;
     };
     const render = p => { if (fill) fill.style.transform = 'scaleX(' + p.toFixed(4) + ')'; set(Math.min(4, Math.floor(p * 5 * 0.999 + 0.0001))); };
-    // touch: the five chapters tour themselves on a clock (3 s each, 1207b: slow enough to read) and rest on Today; a year on the rail jumps to it
-    const pl = playScene(pin, () => Math.round(window.innerHeight * 1.7), render, { hold: 0.3, dur: 15, back: 0.9, enter: 0.12, leave: 0.5 });
+    // touch (1207e, his «it holds scrolling»): the five chapters follow the page, no hold; a year on the rail scrolls to it
+    const pl = playScene(pin, () => Math.round(window.innerHeight * 1.7), render, { follow: true, from: 0.55, span: 1.25, hold: 0.3, dur: 15, back: 0.9, enter: 0.12, leave: 0.5 });
     if (pl.go) { sec.classList.add('st-play'); labs.forEach((b, k) => b.addEventListener('click', () => pl.go((k + 0.5) / 5, 0.5))); }
   }
 
@@ -1208,8 +1221,8 @@
       }
     };
     measure();
-    // touch: the light travels the whole river on a clock, coast to Basse, and rests there with all 26 outlets lit
-    playScene($('.river-pin', sec), () => { measure(); return Math.round((D.x1 - D.x0) * scale * 0.62); }, render, { hold: 0.3, dur: 7, back: 1.1, enter: 0.12, leave: 0.5, auto: true, autoWait: 2400 }, measure);
+    // touch (1207e, his «09 holds scrolling»): the light travels the river WITH the page, coast to Basse, no hold, no auto-scroll
+    playScene($('.river-pin', sec), () => { measure(); return Math.round((D.x1 - D.x0) * scale * 0.62); }, render, { follow: true, from: 0.5, span: 0.85, hold: 0.3, dur: 7, back: 1.1, enter: 0.12, leave: 0.5 }, measure);
     render(0);
   }
 

@@ -13,3 +13,33 @@
 .amie-wrap.am-landed .ch-av{animation:amPulse 1.5s cubic-bezier(.2,.8,.3,1)}
 @keyframes amPulse{0%{box-shadow:0 0 0 2px rgba(255,255,255,.35),0 0 0 0 rgba(232,40,150,.7)}100%{box-shadow:0 0 0 2px rgba(255,255,255,.35),0 0 0 16px rgba(232,40,150,0)}}
 @media (min-width:960px){.amie-wrap.am-on{padding-top:calc(var(--am-h,400px) - 40px)}}
+
+/* ===== 1207e WORDS MOVE TO THEIR MEANING (wordfx.js) ===== */
+/* HER: Amie's name in her pink - gradient sweep, a hand-drawn swash ending in a heart, three sparkles */
+.wfx-her{position:relative;display:inline-block;white-space:nowrap;margin-bottom:.12em}
+.wfx-her .wi,.wfx-her:not(:has(.wi)){background:linear-gradient(100deg,#A8126C 0%,#E0308F 30%,#FF8CCB 50%,#E0308F 70%,#A8126C 100%);background-size:240% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.wfx-her.wfx-on .wi{animation:wfxSheen 1.7s cubic-bezier(.3,.7,.2,1) .15s both}
+@keyframes wfxSheen{from{background-position:100% 0}to{background-position:0 0}}
+.wfx-swash{position:absolute;left:-.05em;bottom:-.24em;width:2.6em;height:.62em;overflow:visible;pointer-events:none}
+.wfx-swash path{fill:none;stroke:url(#wfxPk);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.wfx-swash .s1{stroke-width:7}
+.wfx-swash .s2{stroke-width:5.5;fill:rgba(242,107,196,0);transition:fill .5s ease 1.9s}
+.wfx-on .wfx-swash .s1{animation:wfxDraw 1.05s cubic-bezier(.55,.1,.25,1) .3s forwards}
+.wfx-on .wfx-swash .s2{animation:wfxDraw .5s ease-out 1.3s forwards;fill:rgba(242,107,196,.9)}
+@keyframes wfxDraw{to{stroke-dashoffset:0}}
+.wfx-spark{position:absolute;right:-.5em;top:-.2em;width:.62em;height:.62em;overflow:visible;pointer-events:none}
+.wfx-spark path{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0);opacity:0}
+.wfx-on .wfx-spark path{animation:wfxPop .55s cubic-bezier(.3,1.7,.5,1) forwards,wfxTw 2.8s ease-in-out infinite}
+.wfx-on .wfx-spark path:nth-child(1){animation-delay:1.45s,2.2s}
+.wfx-on .wfx-spark path:nth-child(2){animation-delay:1.6s,2.9s}
+.wfx-on .wfx-spark path:nth-child(3){animation-delay:1.75s,3.4s}
+@keyframes wfxPop{to{transform:scale(1);opacity:1}}
+@keyframes wfxTw{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(.55) rotate(45deg);opacity:.6}}
+.offscr .wfx-spark path{animation-play-state:paused}
+.wfx-still .wfx-swash path,.stall .wfx-on .wfx-swash path{stroke-dashoffset:0}.wfx-still .wfx-spark path,.stall .wfx-on .wfx-spark path{transform:none;opacity:1;animation:none}.wfx-still .wi,.stall .wfx-on .wi{animation:none;background-position:0 0}
+/* .stall = frame-starved browser (index.html): no animation runs there, so Amie shows her finished swash and sparkles */
+/* RING: 111 gathers out of dust, then rings */
+.help-big{position:relative}
+.help-big b.wfx-wait{opacity:0}
+.help-big b.wfx-in{opacity:1;transition:opacity .6s ease}
+.wfx-ring{position:absolute;pointer-events:none;z-index:2}

@@ -1,0 +1,47 @@
+PAGE TITLE: Africell Gambia · The Gambian Network (design concept)
+BODY: background rgb(255, 255, 255), font Manrope, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif, page height 19738 px
+SOUND: yes
+
+=== SCREEN 1 (what the phone shows, top to bottom) ===
+- [animated canvas 106x52]
+- [photo africell 82x26]
+- Menu  <button Manrope 13px rgb(42, 11, 45)>
+- Afrimoney  <a Manrope 16px rgb(42, 11, 45)>
+- 87 87  <a Manrope 16px rgb(42, 11, 45)>
+- Bundles  <a Manrope 16px rgb(42, 11, 45)>
+- 5G 5G  <a Manrope 16px rgb(42, 11, 45)>
+- [animated canvas 390x844]
+- [animated canvas 390x490]
+- The Gambian Network.
+- Calls, data, 5G and Afrimoney, on the very first Africell network.
+- SINCE
+- THE FIRST AFRICELL
+- OVER
+- SUBSCRIBERS
+- THE GAMBIA'S
+- ESIM, 2018
+- Discover 5G  <a Manrope 14px rgb(255, 255, 255)>
+- Free SIM at any outlet  <a Manrope 14px rgb(94, 26, 92)>
+- Touch the map. The network lights up where you are.
+
+=== SCREEN 2 (what the phone shows, top to bottom) ===
+- Afrimoney  <a Manrope 16px rgb(42, 11, 45)>
+- 87 87 Numbering  <a Manrope 16px rgb(42, 11, 45)>
+- Data Bundles  <a Manrope 16px rgb(42, 11, 45)>
+- 5G 5G  <a Manrope 16px rgb(42, 11, 45)>
+- *135#  <a Manrope 14.5px rgb(255, 255, 255)>
+- *120#  <a Manrope 14.5px rgb(255, 255, 255)>
+- *777#  <a Manrope 14.5px rgb(255, 255, 255)>
+- More
+- Numbers,
+- [photo A green park at dusk in magenta light 405x507]
+- [photo A giant 87, unlit 229x148]
+- [photo Five friends sitting on the grass with their phones 384x213]
+- Only the way you dial your number changes
+
+=== SCREEN 3 (what the phone shows, top to bottom) ===
+- Same
+- Network.
+- Type the 7 digits you had before.
+- [animated canvas 390x96]
+- [video ]

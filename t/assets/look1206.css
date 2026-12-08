@@ -12,8 +12,8 @@
 :root{
   --sl-arcs-r:radial-gradient(circle at 100% 0,transparent 0 148px,rgba(160,23,117,.10) 149px 150.5px,transparent 151.5px 238px,rgba(160,23,117,.075) 239px 240.5px,transparent 241.5px 338px,rgba(160,23,117,.05) 339px 340.5px,transparent 341.5px);
   --sl-arcs-l:radial-gradient(circle at 0 100%,transparent 0 148px,rgba(144,44,142,.09) 149px 150.5px,transparent 151.5px 238px,rgba(144,44,142,.065) 239px 240.5px,transparent 241.5px 338px,rgba(144,44,142,.045) 339px 340.5px,transparent 341.5px);
-  --sl-pool-r:radial-gradient(70% 420px at 100% 0,rgba(242,107,196,.13),rgba(242,107,196,0) 70%);
-  --sl-pool-l:radial-gradient(80% 460px at 0 100%,rgba(243,129,48,.075),rgba(243,129,48,0) 70%);
+  --sl-pool-r:radial-gradient(70% 40% at 100% 45%,rgba(242,107,196,.13),rgba(242,107,196,0));  /* 1207e: the pool fades out inside its tile - centred on the tile edge it cut a hard slab edge (SEAM) */
+  --sl-pool-l:radial-gradient(80% 40% at 0 55%,rgba(243,129,48,.075),rgba(243,129,48,0));
   --sl-lilac:linear-gradient(180deg,#fff 0,#FCF7FC 90px,#FBF5FB 220px,#FBF5FB calc(100% - 220px),#FCF7FC calc(100% - 90px),#fff 100%);
   --sl-white:linear-gradient(180deg,#fff,#fff);
 }
